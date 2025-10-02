@@ -1,12 +1,14 @@
-import Navbar from "./assets/components/Navbar.jsx";
-import Hero from "./assets/components/Hero.jsx";
-import "./App.css";
+import React from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 export default function App() {
   return (
-    <>
-      <Navbar />
-      <Hero />
-    </>
+    <Routes>
+      {/* Si entran a "/", redirige al login */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={<Login />} />
+    </Routes>
   );
 }
