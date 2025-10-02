@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom"; // 👈 importar Link
+import "./Login.css";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -42,7 +43,7 @@ const Login = () => {
 
           <div className="extra-links">
             <p>
-              ¿Olvidó su contraseña? <a href="#">Click aquí</a>
+              ¿Olvidó su contraseña? {<Link to="/olvidar">Click aquí</Link>} {/* 👈 cambia a Link */}
             </p>
             <p>
               ¿No tiene cuenta?{" "}

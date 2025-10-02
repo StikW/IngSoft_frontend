@@ -1,22 +1,29 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import "./Register.css";
 
 const Register = () => {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [form, setForm] = useState({
+    nombre: "",
+    apellidos: "",
+    correo: "",
+    codigo: "",
+    password: "",
+    rol: "Estudiante",
+  });
+
   const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!name || !email || !password || !confirmPassword) {
+    if (!form.nombre || !form.apellidos || !form.correo || !form.codigo || !form.password) {
       setError("Todos los campos son obligatorios");
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError("Las contraseñas no coinciden");
       return;
     }
 
@@ -25,55 +32,85 @@ const Register = () => {
   };
 
   return (
-    <div className="page-wrapper">
-      <div className="login-card">
-        <h2 className="login-title">Crear cuenta</h2>
+    <div className="register-container">
+      {/* Botón cerrar arriba */}
+      <button className="btn-close" onClick={() => navigate("/login")}>
+        ✕
+      </button>
 
-        <form className="login-form" onSubmit={handleSubmit}>
-          <label className="field-label">Nombre completo</label>
+      <h2>Crear cuenta</h2>
+
+      <form className="register-form" onSubmit={handleSubmit}>
+        <div className="row">
           <input
             className="field-input"
             type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            name="nombre"
+            placeholder="Nombre"
+            value={form.nombre}
+            onChange={handleChange}
           />
+          <input
+            className="field-input"
+            type="text"
+            name="apellidos"
+            placeholder="Apellido(s)"
+            value={form.apellidos}
+            onChange={handleChange}
+          />
+        </div>
 
-          <label className="field-label">Correo electrónico</label>
+        <div className="row">
           <input
             className="field-input"
             type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            name="correo"
+            placeholder="Correo Institucional"
+            value={form.correo}
+            onChange={handleChange}
           />
-
-          <label className="field-label">Contraseña</label>
           <input
             className="field-input"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            type="text"
+            name="codigo"
+            placeholder="Código"
+            value={form.codigo}
+            onChange={handleChange}
           />
-
-          <label className="field-label">Confirmar contraseña</label>
-          <input
-            className="field-input"
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-
-          <button className="btn-login" type="submit">
-            Registrarse
-          </button>
-
-          {error && <p className="error-text">{error}</p>}
-        </form>
-
-        <div className="extra-links">
-          <p>
-            ¿Ya tienes cuenta? <Link to="/login">Inicia sesión aquí</Link>
-          </p>
         </div>
+
+        <div className="row">
+          <input
+            className="field-input"
+            type="password"
+            name="password"
+            placeholder="Contraseña"
+            value={form.password}
+            onChange={handleChange}
+          />
+          <select
+            className="field-input"
+            name="rol"
+            value={form.rol}
+            onChange={handleChange}
+          >
+            <option value="Estudiante">Estudiante</option>
+            <option value="Docente">Docente</option>
+            <option value="Administrador">Administrador</option>
+          </select>
+        </div>
+
+        <button className="btn-submit" type="submit">
+          Crear cuenta
+        </button>
+
+        {error && <p className="error-text">{error}</p>}
+      </form>
+
+      <div className="extra-links">
+        <p>
+          ¿Ya tienes cuenta? <Link to="/login">Inicia sesión aquí</Link>
+        </p>
       </div>
     </div>
   );
