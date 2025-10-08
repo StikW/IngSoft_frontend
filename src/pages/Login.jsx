@@ -1,38 +1,48 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom"; 
-import axios from "axios"; // 👈 Importa axios
+import { loginUser, isAuthenticated } from "../services/authService";
 import "./Login.css";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Verificar si ya está autenticado
+  useEffect(() => {
+    if (isAuthenticated()) {
+      navigate("/inicio");
+    }
+  }, [navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
+
+    // Validación simple
+    if (!email || !password) {
+      setError("Por favor completa todos los campos");
+      setLoading(false);
+      return;
+    }
 
     try {
-      const res = await axios.post("http://localhost:3000/api/auth/login", {
-        email,
-        password,
-      });
+      const result = await loginUser(email, password);
 
-      if (res.data.success) {
+      if (result.success) {
         alert("Inicio de sesión exitoso 🚀");
-
-        // Guarda el token JWT
-        localStorage.setItem("token", res.data.data.token);
-
-        // Redirige a la página principal
         navigate("/inicio");
       } else {
-        setError(res.data.message || "Credenciales incorrectas");
+        setError(result.message || "Credenciales incorrectas");
       }
     } catch (err) {
       console.error("Error al iniciar sesión:", err);
-      setError(err.response?.data?.message || "Error en el servidor");
+      setError(err.message || "Error en el servidor");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -69,8 +79,8 @@ const Login = () => {
             </p>
           </div>
 
-          <button className="btn-login" type="submit">
-            Iniciar sesión
+          <button className="btn-login" type="submit" disabled={loading}>
+            {loading ? "Iniciando sesión..." : "Iniciar sesión"}
           </button>
 
           {error && <p className="error-text">{error}</p>}

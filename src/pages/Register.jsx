@@ -1,18 +1,18 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { registerUser } from "../services/authService";
 import "./Register.css";
 
 const Register = () => {
   const [form, setForm] = useState({
     nombre: "",
-    apellidos: "",
-    email: "",
-    telefono: "",
+    correo: "",
     password: "",
+    rol_id: 1, // Por defecto estudiante
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -22,28 +22,44 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
     // Validación simple
-    if (!form.nombre || !form.apellidos || !form.email || !form.telefono || !form.password) {
+    if (!form.nombre || !form.correo || !form.password) {
       setError("Todos los campos son obligatorios");
+      setLoading(false);
+      return;
+    }
+
+    // Validar email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(form.correo)) {
+      setError("Por favor ingresa un correo válido");
+      setLoading(false);
+      return;
+    }
+
+    // Validar contraseña
+    if (form.password.length < 4) {
+      setError("La contraseña debe tener al menos 4 caracteres");
+      setLoading(false);
       return;
     }
 
     try {
-      // Llamar al backend
-      const res = await axios.post("http://localhost:3000/api/auth/register", form, {
-        headers: { "Content-Type": "application/json" },
-      });
+      const result = await registerUser(form);
 
-      if (res.data.success) {
+      if (result.success) {
         alert("Usuario registrado exitosamente 🎉");
         navigate("/login");
       } else {
-        setError(res.data.message || "Error al registrar el usuario");
+        setError(result.message || "Error al registrar el usuario");
       }
     } catch (err) {
       console.error("❌ Error en el registro:", err);
-      setError(err.response?.data?.message || "Error en el servidor");
+      setError(err.message || "Error en el servidor");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -58,17 +74,10 @@ const Register = () => {
             className="field-input"
             type="text"
             name="nombre"
-            placeholder="Nombre"
+            placeholder="Nombre completo"
             value={form.nombre}
             onChange={handleChange}
-          />
-          <input
-            className="field-input"
-            type="text"
-            name="apellidos"
-            placeholder="Apellido(s)"
-            value={form.apellidos}
-            onChange={handleChange}
+            required
           />
         </div>
 
@@ -76,19 +85,27 @@ const Register = () => {
           <input
             className="field-input"
             type="email"
-            name="email"
+            name="correo"
             placeholder="Correo Institucional"
-            value={form.email}
+            value={form.correo}
             onChange={handleChange}
+            required
           />
-          <input
+        </div>
+
+        <div className="row">
+          <select
             className="field-input"
-            type="text"
-            name="telefono"
-            placeholder="Teléfono"
-            value={form.telefono}
+            name="rol_id"
+            value={form.rol_id}
             onChange={handleChange}
-          />
+            required
+          >
+            <option value={1}>Estudiante</option>
+            <option value={2}>Docente</option>
+            <option value={3}>Secretario</option>
+            <option value={4}>Administrador</option>
+          </select>
         </div>
 
         <div className="row">
@@ -96,14 +113,16 @@ const Register = () => {
             className="field-input"
             type="password"
             name="password"
-            placeholder="Contraseña"
+            placeholder="Contraseña (mínimo 4 caracteres)"
             value={form.password}
             onChange={handleChange}
+            required
+            minLength={4}
           />
         </div>
 
-        <button className="btn-submit" type="submit">
-          Crear cuenta
+        <button className="btn-submit" type="submit" disabled={loading}>
+          {loading ? "Registrando..." : "Crear cuenta"}
         </button>
 
         {error && <p className="error-text">{error}</p>}

@@ -1,21 +1,36 @@
 import React from "react";
 import "./Inicio.css";
 import { useNavigate } from "react-router-dom";
+import { getStoredUser, logoutUser } from "../services/authService";
 
 const Inicio = () => {
   const navigate = useNavigate();
+  const user = getStoredUser();
+
+  const handleLogout = () => {
+    logoutUser();
+  };
 
   return (
     <div className="main-container">
       {/* Barra de navegación */}
       <nav className="navbar">
         <div className="nav-left">
-          <button className="nav-btn active">Inicio</button>
-          <button className="nav-btn">Organizaciones</button>
-          <button className="nav-btn">Mis Eventos</button>
+          <button className="nav-btn active" onClick={() => navigate("/inicio")}>
+            Inicio
+          </button>
+          <button className="nav-btn" onClick={() => navigate("/organizations")}>
+            Organizaciones
+          </button>
+          <button className="nav-btn" onClick={() => navigate("/events")}>
+            Eventos
+          </button>
         </div>
 
         <div className="nav-right">
+          <span className="user-info">
+            Hola, {user?.nombre} ({user?.rol})
+          </span>
           <img
             src="./campana.png"
             alt="Notificaciones"
@@ -27,6 +42,9 @@ const Inicio = () => {
             className="profile-img"
             onClick={() => navigate("/EditarPerfil")}
           />
+          <button className="logout-btn" onClick={handleLogout}>
+            Salir
+          </button>
         </div>
       </nav>
 
