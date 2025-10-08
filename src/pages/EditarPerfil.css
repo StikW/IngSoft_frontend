@@ -1,0 +1,66 @@
+.perfil-container {
+  background-color: #f5f6fa;
+  min-height: 100vh;
+  padding: 40px;
+  text-align: center;
+}
+
+.perfil-container h1 {
+  color: #333;
+  margin-bottom: 30px;
+}
+
+.perfil-form {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  max-width: 500px;
+  margin: 0 auto;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.form-group label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8px;
+  color: #444;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.form-group input:disabled {
+  background: #e9ecef;
+  cursor: not-allowed;
+}
+
+.btn-guardar {
+  background: #4caf50;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s ease;
+}
+
+.btn-guardar:hover {
+  background: #43a047;
+}
+
+.mensaje-exito {
+  color: #2e7d32;
+  margin-top: 20px;
+  font-weight: 600;
+}

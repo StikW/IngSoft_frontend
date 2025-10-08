@@ -1,4 +1,4 @@
-/* Fuente */
+
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
 
 * {
@@ -13,7 +13,7 @@ html, body, #root {
 }
 
 body {
-  background: #fff; /* Fondo blanco */
+  background: #fff; 
   display: flex;
   align-items: center;
   justify-content: center;

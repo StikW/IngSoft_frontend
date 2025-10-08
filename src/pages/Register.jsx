@@ -1,15 +1,15 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import "./Register.css";
 
 const Register = () => {
   const [form, setForm] = useState({
     nombre: "",
     apellidos: "",
-    correo: "",
-    codigo: "",
+    email: "",
+    telefono: "",
     password: "",
-    rol: "Estudiante",
   });
 
   const [error, setError] = useState("");
@@ -19,25 +19,37 @@ const Register = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (!form.nombre || !form.apellidos || !form.correo || !form.codigo || !form.password) {
+    // Validación simple
+    if (!form.nombre || !form.apellidos || !form.email || !form.telefono || !form.password) {
       setError("Todos los campos son obligatorios");
       return;
     }
 
-    alert("Registro exitoso 🎉");
-    setError("");
+    try {
+      // Llamar al backend
+      const res = await axios.post("http://localhost:3000/api/auth/register", form, {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (res.data.success) {
+        alert("Usuario registrado exitosamente 🎉");
+        navigate("/login");
+      } else {
+        setError(res.data.message || "Error al registrar el usuario");
+      }
+    } catch (err) {
+      console.error("❌ Error en el registro:", err);
+      setError(err.response?.data?.message || "Error en el servidor");
+    }
   };
 
   return (
     <div className="register-container">
-      {/* Botón cerrar arriba */}
-      <button className="btn-close" onClick={() => navigate("/login")}>
-        ✕
-      </button>
-
+      <button className="btn-close" onClick={() => navigate("/login")}>✕</button>
       <h2>Crear cuenta</h2>
 
       <form className="register-form" onSubmit={handleSubmit}>
@@ -64,17 +76,17 @@ const Register = () => {
           <input
             className="field-input"
             type="email"
-            name="correo"
+            name="email"
             placeholder="Correo Institucional"
-            value={form.correo}
+            value={form.email}
             onChange={handleChange}
           />
           <input
             className="field-input"
             type="text"
-            name="codigo"
-            placeholder="Código"
-            value={form.codigo}
+            name="telefono"
+            placeholder="Teléfono"
+            value={form.telefono}
             onChange={handleChange}
           />
         </div>
@@ -88,16 +100,6 @@ const Register = () => {
             value={form.password}
             onChange={handleChange}
           />
-          <select
-            className="field-input"
-            name="rol"
-            value={form.rol}
-            onChange={handleChange}
-          >
-            <option value="Estudiante">Estudiante</option>
-            <option value="Docente">Docente</option>
-            <option value="Administrador">Administrador</option>
-          </select>
         </div>
 
         <button className="btn-submit" type="submit">

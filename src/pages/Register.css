@@ -15,9 +15,9 @@
   color: #ffcccc;
 }
 
-/* Aseguramos que el contenedor permita ubicar el botón */
+
 .register-container {
-  position: relative;   /* 👈 necesario para el botón ✕ */
+  position: relative;   
   max-width: 650px;
   margin: 60px auto;
   padding: 30px;

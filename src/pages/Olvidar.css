@@ -7,7 +7,7 @@
 }
 
 .olvidar-card {
-  position: relative; /* 👈 importante para ubicar el botón */
+  position: relative; 
   background-color: #3f4e6b;
   padding: 40px;
   border-radius: 12px;
