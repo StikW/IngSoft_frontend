@@ -96,20 +96,16 @@ const OrganizationDetail = () => {
       <div className="organization-detail-content content-with-navbar">
         {/* Header con navegación */}
         <div className="detail-header">
-          <div className="breadcrumb">
-            <Link to="/organizations" className="breadcrumb-link">
-              Organizaciones
-            </Link>
-            <span className="breadcrumb-separator">›</span>
-            <span className="breadcrumb-current">{organization.nombre}</span>
-          </div>
-          
-          <div className="header-actions">
-            <Link to="/organizations" className="btn-secondary">
-              Volver
-            </Link>
-            <Link to={`/organizations/${id}/edit`} className="btn-primary">
-              Editar
+          <div className="header-left">
+            <div className="breadcrumb">
+              <Link to="/organizations" className="breadcrumb-link">
+                Organizaciones
+              </Link>
+              <span className="breadcrumb-separator">›</span>
+              <span className="breadcrumb-current">{organization.nombre}</span>
+            </div>
+            <Link to="/organizations" className="btn-back">
+              ← Volver a Organizaciones
             </Link>
           </div>
         </div>
@@ -188,6 +184,13 @@ const OrganizationDetail = () => {
                   </div>
                 </div>
               </div>
+            </div>
+            
+            {/* Botón de editar integrado en el contenido */}
+            <div className="info-edit-button">
+              <Link to={`/organizations/${id}/edit`} className="btn-edit">
+                ✏️ Editar Organización
+              </Link>
             </div>
           </div>
         </div>

@@ -7,6 +7,8 @@ import Inicio from "./pages/Inicio";
 import EditarPerfil from "./pages/EditarPerfil";
 import Organizations from "./pages/Organizations";
 import CreateOrganization from "./pages/CreateOrganization";
+import OrganizationDetail from "./pages/OrganizationDetail";
+import EditOrganization from "./pages/EditOrganization";
 import Events from "./pages/Events";
 import CreateEvent from "./pages/CreateEvent";
 import { isAuthenticated } from "./services/authService";
@@ -63,7 +65,7 @@ export default function App() {
         path="/organizations/:id" 
         element={
           <ProtectedRoute>
-            <div>Ver Organización (Por implementar)</div>
+            <OrganizationDetail />
           </ProtectedRoute>
         } 
       />
@@ -71,7 +73,7 @@ export default function App() {
         path="/organizations/:id/edit" 
         element={
           <ProtectedRoute>
-            <div>Editar Organización (Por implementar)</div>
+            <EditOrganization />
           </ProtectedRoute>
         } 
       />
