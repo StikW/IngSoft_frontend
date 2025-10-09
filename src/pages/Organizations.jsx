@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getAllOrganizations, searchOrganizations } from "../services/organizationService";
 import { getStoredUser } from "../services/authService";
+import MainNavbar from "../components/MainNavbar";
 import "./Organizations.css";
 
 const Organizations = () => {
@@ -63,7 +64,10 @@ const Organizations = () => {
 
   return (
     <div className="organizations-container">
-      <div className="organizations-header">
+      <MainNavbar />
+      
+      <div className="organizations-content content-with-navbar">
+        <div className="organizations-header">
         <h1>Organizaciones Externas</h1>
         {canManageOrganizations() && (
           <Link to="/organizations/create" className="btn-primary">
@@ -146,6 +150,7 @@ const Organizations = () => {
           )}
         </>
       )}
+      </div>
     </div>
   );
 };

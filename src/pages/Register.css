@@ -10,6 +10,7 @@
   background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
   padding: var(--spacing-lg);
   position: relative;
+  font-family: var(--font-primary);
 }
 
 .register-container::before {
@@ -34,6 +35,7 @@
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   animation: fadeIn 0.6s ease;
+  margin: 0 auto;
 }
 
 @keyframes fadeIn {
@@ -68,13 +70,14 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
   text-align: center;
+  margin-top: 0;
 }
 
 .btn-close {
   position: absolute;
   top: var(--spacing-lg);
   right: var(--spacing-lg);
-  background: var(--gray-100);
+  background: var(--white);
   border: none;
   width: 40px;
   height: 40px;
@@ -87,16 +90,29 @@
   align-items: center;
   justify-content: center;
   z-index: 10;
+  box-shadow: var(--shadow-md);
 }
 
 .btn-close:hover {
   background: var(--error-light);
   color: var(--error-color);
   transform: scale(1.1);
+  box-shadow: var(--shadow-lg);
 }
 
 .row {
   margin-bottom: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  color: var(--gray-700);
+  font-weight: 500;
+  font-size: 0.875rem;
+  font-family: var(--font-primary);
 }
 
 .field-input {
@@ -109,6 +125,7 @@
   color: var(--gray-800);
   background-color: var(--gray-50);
   transition: all var(--transition-normal);
+  box-sizing: border-box;
 }
 
 .field-input:focus {
@@ -121,7 +138,7 @@
 
 .field-input::placeholder {
   color: var(--gray-400);
-  font-style: italic;
+  font-style: normal;
 }
 
 .field-input:disabled {
@@ -144,6 +161,7 @@
   overflow: hidden;
   width: 100%;
   margin-top: var(--spacing-lg);
+  font-family: var(--font-primary);
 }
 
 .btn-submit::before {
@@ -237,9 +255,34 @@
   .register-form {
     padding: var(--spacing-xl);
     max-width: 100%;
+    margin: 0 var(--spacing-sm);
   }
   
   .register-form h2 {
     font-size: 1.75rem;
+  }
+  
+  .btn-close {
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+  }
+}
+
+@media (max-width: 480px) {
+  .register-form {
+    padding: var(--spacing-lg);
+    margin: 0 var(--spacing-xs);
+  }
+  
+  .register-form h2 {
+    font-size: 1.5rem;
+  }
+  
+  .field-input {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+  
+  .btn-submit {
+    padding: var(--spacing-md) var(--spacing-lg);
   }
 }

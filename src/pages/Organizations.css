@@ -5,6 +5,9 @@
 .organizations-container {
   min-height: 100vh;
   background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+}
+
+.organizations-content {
   padding: var(--spacing-xl);
 }
 
@@ -101,7 +104,7 @@
 }
 
 .btn-search {
-  background: linear-gradient(135deg, var(--success-color) 0%, #059669 100%);
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
   color: var(--white);
   padding: var(--spacing-md) var(--spacing-xl);
   border: none;
@@ -111,6 +114,7 @@
   transition: all var(--transition-fast);
   position: relative;
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-search::before {
@@ -129,6 +133,7 @@
 }
 
 .btn-search:hover {
+  background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary-color) 100%);
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }

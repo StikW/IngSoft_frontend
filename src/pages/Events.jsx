@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getEventsByStatus } from "../services/eventService";
 import { getStoredUser } from "../services/authService";
+import MainNavbar from "../components/MainNavbar";
 import "./Events.css";
 
 const Events = () => {
@@ -65,7 +66,10 @@ const Events = () => {
 
   return (
     <div className="events-container">
-      <div className="events-header">
+      <MainNavbar />
+      
+      <div className="events-content content-with-navbar">
+        <div className="events-header">
         <h1>Eventos</h1>
         <Link to="/events/create" className="btn-primary">
           Crear Evento
@@ -195,6 +199,7 @@ const Events = () => {
           )}
         </>
       )}
+      </div>
     </div>
   );
 };

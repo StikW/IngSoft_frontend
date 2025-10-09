@@ -66,15 +66,18 @@ const Register = () => {
   return (
     <div className="register-container">
       <button className="btn-close" onClick={() => navigate("/login")}>✕</button>
-      <h2>Crear cuenta</h2>
+      
+      <div className="register-form">
+        <h2>Crear cuenta</h2>
 
-      <form className="register-form" onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit}>
         <div className="row">
+          <label className="field-label">Nombre completo</label>
           <input
             className="field-input"
             type="text"
             name="nombre"
-            placeholder="Nombre completo"
+            placeholder="Ingrese su nombre completo"
             value={form.nombre}
             onChange={handleChange}
             required
@@ -82,11 +85,12 @@ const Register = () => {
         </div>
 
         <div className="row">
+          <label className="field-label">Correo electrónico</label>
           <input
             className="field-input"
             type="email"
             name="correo"
-            placeholder="Correo Institucional"
+            placeholder="usuario@universidad.edu"
             value={form.correo}
             onChange={handleChange}
             required
@@ -94,6 +98,7 @@ const Register = () => {
         </div>
 
         <div className="row">
+          <label className="field-label">Rol</label>
           <select
             className="field-input"
             name="rol_id"
@@ -109,11 +114,12 @@ const Register = () => {
         </div>
 
         <div className="row">
+          <label className="field-label">Contraseña</label>
           <input
             className="field-input"
             type="password"
             name="contrasena"
-            placeholder="Contraseña (mínimo 4 caracteres)"
+            placeholder="Mínimo 4 caracteres"
             value={form.contrasena}
             onChange={handleChange}
             required
@@ -125,13 +131,14 @@ const Register = () => {
           {loading ? "Registrando..." : "Crear cuenta"}
         </button>
 
-        {error && <p className="error-text">{error}</p>}
-      </form>
+          {error && <p className="error-text">{error}</p>}
+        </form>
 
-      <div className="extra-links">
-        <p>
-          ¿Ya tienes cuenta? <Link to="/login">Inicia sesión aquí</Link>
-        </p>
+        <div className="extra-links">
+          <p>
+            ¿Ya tienes cuenta? <Link to="/login">Inicia sesión aquí</Link>
+          </p>
+        </div>
       </div>
     </div>
   );

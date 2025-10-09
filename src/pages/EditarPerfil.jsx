@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCurrentUser, getStoredUser, updateProfile } from "../services/authService";
+import MainNavbar from "../components/MainNavbar";
 import "./EditarPerfil.css";
 
 const EditarPerfil = () => {
@@ -78,17 +79,23 @@ const EditarPerfil = () => {
   if (loading) {
     return (
       <div className="perfil-container">
-        <h1>Editar Perfil</h1>
-        <div className="loading">Cargando datos del usuario...</div>
+        <MainNavbar />
+        <div className="perfil-content content-with-navbar">
+          <h1>Editar Perfil</h1>
+          <div className="loading">Cargando datos del usuario...</div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="perfil-container">
-      <h1>Editar Perfil</h1>
+      <MainNavbar />
+      
+      <div className="perfil-content content-with-navbar">
+        <h1>Editar Perfil</h1>
 
-      {error && <div className="error-message">{error}</div>}
+        {error && <div className="error-message">{error}</div>}
 
       <form className="perfil-form" onSubmit={handleSubmit}>
         <div className="form-group">
@@ -143,6 +150,7 @@ const EditarPerfil = () => {
 
         {mensaje && <p className="mensaje-exito">{mensaje}</p>}
       </form>
+      </div>
     </div>
   );
 };
