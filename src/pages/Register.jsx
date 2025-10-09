@@ -7,7 +7,7 @@ const Register = () => {
   const [form, setForm] = useState({
     nombre: "",
     correo: "",
-    password: "",
+    contrasena: "",
     rol_id: 1, // Por defecto estudiante
   });
 
@@ -25,7 +25,7 @@ const Register = () => {
     setLoading(true);
 
     // Validación simple
-    if (!form.nombre || !form.correo || !form.password) {
+    if (!form.nombre || !form.correo || !form.contrasena) {
       setError("Todos los campos son obligatorios");
       setLoading(false);
       return;
@@ -40,7 +40,7 @@ const Register = () => {
     }
 
     // Validar contraseña
-    if (form.password.length < 4) {
+    if (form.contrasena.length < 4) {
       setError("La contraseña debe tener al menos 4 caracteres");
       setLoading(false);
       return;
@@ -112,9 +112,9 @@ const Register = () => {
           <input
             className="field-input"
             type="password"
-            name="password"
+            name="contrasena"
             placeholder="Contraseña (mínimo 4 caracteres)"
-            value={form.password}
+            value={form.contrasena}
             onChange={handleChange}
             required
             minLength={4}

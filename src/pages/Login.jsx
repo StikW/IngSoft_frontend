@@ -4,8 +4,8 @@ import { loginUser, isAuthenticated } from "../services/authService";
 import "./Login.css";
 
 const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [correo, setCorreo] = useState("");
+  const [contrasena, setContrasena] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -23,14 +23,14 @@ const Login = () => {
     setLoading(true);
 
     // Validación simple
-    if (!email || !password) {
+    if (!correo || !contrasena) {
       setError("Por favor completa todos los campos");
       setLoading(false);
       return;
     }
 
     try {
-      const result = await loginUser(email, password);
+      const result = await loginUser(correo, contrasena);
 
       if (result.success) {
         alert("Inicio de sesión exitoso 🚀");
@@ -57,8 +57,8 @@ const Login = () => {
             className="field-input"
             type="email"
             placeholder="Ingrese su correo"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
           />
 
           <label className="field-label">Contraseña</label>
@@ -66,8 +66,8 @@ const Login = () => {
             className="field-input"
             type="password"
             placeholder="Ingrese su contraseña"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            value={contrasena}
+            onChange={(e) => setContrasena(e.target.value)}
           />
 
           <div className="extra-links">

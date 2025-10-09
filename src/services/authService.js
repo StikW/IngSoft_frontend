@@ -39,9 +39,10 @@ api.interceptors.response.use(
 );
 
 // HU3.2 - Autenticación de usuarios
-export const loginUser = async (email, password) => {
+export const loginUser = async (correo, contrasena) => {
   try {
-    const response = await axios.post(`${API_URL}/login`, { email, password });
+    console.log("📤 Enviando datos de login:", { correo, contrasena });
+    const response = await axios.post(`${API_URL}/login`, { correo, contrasena });
     
     if (response.data.success) {
       localStorage.setItem("token", response.data.data.token);
@@ -56,9 +57,10 @@ export const loginUser = async (email, password) => {
 };
 
 // HU3.1 - Registro de usuarios
-export const registerUser = async (formData) => {
+export const registerUser = async (userData) => {
   try {
-    const response = await axios.post(`${API_URL}/register`, formData);
+    console.log("📤 Enviando datos de registro:", userData);
+    const response = await axios.post(`${API_URL}/register`, userData);
     return response.data;
   } catch (error) {
     console.error("Error al registrar:", error);
@@ -78,9 +80,9 @@ export const getCurrentUser = async () => {
 };
 
 // HU3.4 - Recuperación de credenciales
-export const forgotPassword = async (email) => {
+export const forgotPassword = async (correo) => {
   try {
-    const response = await axios.post(`${API_URL}/forgot-password`, { email });
+    const response = await axios.post(`${API_URL}/forgot-password`, { email: correo });
     return response.data;
   } catch (error) {
     console.error("Error al solicitar recuperación:", error);
