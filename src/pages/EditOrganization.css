@@ -243,6 +243,86 @@
   margin: 0;
 }
 
+/* === CAMPOS DE ARCHIVO === */
+.file-input-container {
+  position: relative;
+  margin-bottom: var(--spacing-md);
+}
+
+.file-input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.file-input-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--gray-50);
+  border: 2px dashed var(--gray-300);
+  border-radius: var(--border-radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  font-weight: 500;
+  color: var(--gray-700);
+  width: 100%;
+  justify-content: center;
+}
+
+.file-input-label:hover {
+  background: var(--primary-light);
+  border-color: var(--primary-color);
+  color: var(--primary-dark);
+}
+
+.current-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md);
+  background: var(--success-light);
+  border: 1px solid var(--success-color);
+  border-radius: var(--border-radius-md);
+  margin-top: var(--spacing-md);
+}
+
+.file-name {
+  color: var(--success-color);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.btn-remove-file {
+  background: var(--error-color);
+  color: var(--white);
+  border: none;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.btn-remove-file:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+}
+
+.form-help {
+  display: block;
+  margin-top: var(--spacing-sm);
+  color: var(--gray-500);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
 /* === RESPONSIVE === */
 @media (max-width: 768px) {
   .edit-organization-content {
@@ -276,6 +356,17 @@
   .btn-cancel,
   .btn-save {
     width: 100%;
+  }
+
+  .current-file {
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    text-align: center;
+  }
+
+  .file-input-label {
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: 0.9rem;
   }
 }
 

@@ -13,7 +13,8 @@ const EditOrganization = () => {
     telefono: "",
     ubicacion: "",
     sector_economico: "",
-    actividad_principal: ""
+    actividad_principal: "",
+    certificado_pdf: ""
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -37,7 +38,8 @@ const EditOrganization = () => {
           telefono: org.telefono || "",
           ubicacion: org.ubicacion || "",
           sector_economico: org.sector_economico || "",
-          actividad_principal: org.actividad_principal || ""
+          actividad_principal: org.actividad_principal || "",
+          certificado_pdf: org.certificado_pdf || ""
         });
       } else {
         setError(result.message || "Error al cargar la organización");
@@ -52,6 +54,19 @@ const EditOrganization = () => {
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Por ahora solo guardamos el nombre del archivo
+      // En una implementación real, aquí subirías el archivo al servidor
+      setForm({ ...form, certificado_pdf: file.name });
+    }
+  };
+
+  const removeCertificate = () => {
+    setForm({ ...form, certificado_pdf: "" });
   };
 
   const handleSubmit = async (e) => {
@@ -244,6 +259,44 @@ const EditOrganization = () => {
                     placeholder="Ej: Desarrollo de software"
                   />
                 </div>
+              </div>
+            </div>
+
+            {/* Sección de documentos */}
+            <div className="form-section">
+              <h3>Documentos</h3>
+              
+              <div className="form-group">
+                <label htmlFor="certificado_pdf">Certificado PDF</label>
+                <div className="file-input-container">
+                  <input
+                    type="file"
+                    id="certificado_pdf"
+                    accept=".pdf"
+                    onChange={handleFileChange}
+                    className="file-input"
+                  />
+                  <label htmlFor="certificado_pdf" className="file-input-label">
+                    📄 {form.certificado_pdf ? 'Cambiar archivo' : 'Seleccionar archivo PDF'}
+                  </label>
+                </div>
+                
+                {form.certificado_pdf && (
+                  <div className="current-file">
+                    <span className="file-name">📄 {form.certificado_pdf}</span>
+                    <button 
+                      type="button" 
+                      className="btn-remove-file"
+                      onClick={removeCertificate}
+                    >
+                      ✕ Quitar
+                    </button>
+                  </div>
+                )}
+                
+                <small className="form-help">
+                  Sube un archivo PDF del certificado de la organización. Máximo 10MB.
+                </small>
               </div>
             </div>
 
