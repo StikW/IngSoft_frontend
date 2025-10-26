@@ -21,6 +21,16 @@ const EventDetail = () => {
     return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
   };
 
+  // Verificar si el usuario es organizador (estudiante o docente)
+  const isOrganizer = () => {
+    return user && (user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente');
+  };
+
+  // Verificar si el usuario es el organizador del evento
+  const isEventOrganizer = () => {
+    return event && user && event.organizador_id === user.id;
+  };
+
   useEffect(() => {
     loadEvent();
   }, [id]);
@@ -370,7 +380,7 @@ const EventDetail = () => {
                   ✏️ Editar Evento
                 </Link>
               )}
-              {event.estado === 'borrador' && (
+              {isOrganizer() && isEventOrganizer() && event.estado === 'borrador' && (
                 <Link to={`/events/${id}/submit`} className="btn-submit">
                   📤 Enviar a Validación
                 </Link>

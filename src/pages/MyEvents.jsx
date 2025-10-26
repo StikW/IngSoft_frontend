@@ -15,6 +15,16 @@ const MyEvents = () => {
   const [pagination, setPagination] = useState({});
   const user = getStoredUser();
 
+  // Verificar si el usuario es organizador (estudiante o docente)
+  const isOrganizer = () => {
+    return user && (user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente');
+  };
+
+  // Verificar si el usuario es el organizador de un evento específico
+  const isEventOrganizer = (event) => {
+    return event && user && event.organizador_id === user.id;
+  };
+
   useEffect(() => {
     loadMyEvents();
   }, [currentPage, filter, searchTerm]);
@@ -208,7 +218,7 @@ const MyEvents = () => {
                             Editar
                           </Link>
                         )}
-                        {event.estado === 'borrador' && (
+                        {isOrganizer() && isEventOrganizer(event) && event.estado === 'borrador' && (
                           <Link to={`/events/${event.id}/submit`} className="btn-primary">
                             Enviar a Validación
                           </Link>
