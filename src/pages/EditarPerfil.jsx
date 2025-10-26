@@ -6,8 +6,11 @@ import "./EditarPerfil.css";
 
 const EditarPerfil = () => {
   const [nombre, setNombre] = useState("");
+  const [telefono, setTelefono] = useState("");
   const [correo, setCorreo] = useState("");
   const [rol, setRol] = useState("");
+  const [nuevaContrasena, setNuevaContrasena] = useState("");
+  const [confirmarContrasena, setConfirmarContrasena] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [mensaje, setMensaje] = useState("");
@@ -28,6 +31,7 @@ const EditarPerfil = () => {
         if (result.success && result.user) {
           const user = result.user;
           setNombre(user.nombre || "");
+          setTelefono(user.telefono || "");
           setCorreo(user.correo || "");
           setRol(user.rol || "");
         }
@@ -37,6 +41,7 @@ const EditarPerfil = () => {
         const user = getStoredUser();
         if (user) {
           setNombre(user.nombre || "");
+          setTelefono(user.telefono || "");
           setCorreo(user.correo || "");
           setRol(user.rol || "");
         }
@@ -53,15 +58,58 @@ const EditarPerfil = () => {
     e.preventDefault();
     setError("");
     setMensaje("");
+    
+    // Validar campos obligatorios
+    if (!nombre || nombre.trim().length < 2) {
+      setError("El nombre es obligatorio y debe tener al menos 2 caracteres");
+      return;
+    }
+
+    if (!telefono || telefono.trim().length === 0) {
+      setError("El número de teléfono es obligatorio");
+      return;
+    }
+
+    // Validar contraseña si se proporciona
+    if (nuevaContrasena || confirmarContrasena) {
+      if (nuevaContrasena.length < 4) {
+        setError("La contraseña debe tener al menos 4 caracteres");
+        return;
+      }
+
+      if (nuevaContrasena.includes(' ')) {
+        setError("La contraseña no puede contener espacios");
+        return;
+      }
+
+      if (nuevaContrasena !== confirmarContrasena) {
+        setError("Las contraseñas no coinciden");
+        return;
+      }
+    }
+
     setSaving(true);
 
     try {
-      const result = await updateProfile({ nombre });
+      // Preparar datos para actualizar
+      const profileData = { nombre, telefono };
+      
+      // Si se proporciona nueva contraseña, agregarla
+      if (nuevaContrasena && nuevaContrasena.length > 0) {
+        profileData.nuevaContrasena = nuevaContrasena;
+      }
+      
+      // Actualizar perfil
+      const result = await updateProfile(profileData);
       
       if (result.success) {
         setMensaje("✅ Perfil actualizado correctamente");
         
-        // Opcional: redirigir después de un momento
+        // Limpiar campos de contraseña
+        setNuevaContrasena("");
+        setConfirmarContrasena("");
+        
+        // Redirigir después de un momento
         setTimeout(() => {
           navigate("/inicio");
         }, 2000);
@@ -99,12 +147,23 @@ const EditarPerfil = () => {
 
       <form className="perfil-form" onSubmit={handleSubmit}>
         <div className="form-group">
-          <label>Nombre:</label>
+          <label>Nombre completo *</label>
           <input
             type="text"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Ingresa tu nombre completo"
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Número de teléfono *</label>
+          <input
+            type="tel"
+            value={telefono}
+            onChange={(e) => setTelefono(e.target.value)}
+            placeholder="Ej: 3001234567"
             required
           />
         </div>
@@ -129,6 +188,33 @@ const EditarPerfil = () => {
             className="disabled-input"
           />
           <small className="form-help">El rol no se puede modificar</small>
+        </div>
+
+        <div className="form-divider">
+          <h3>Cambiar Contraseña (Opcional)</h3>
+        </div>
+
+        <div className="form-group">
+          <label>Nueva contraseña:</label>
+          <input
+            type="password"
+            value={nuevaContrasena}
+            onChange={(e) => setNuevaContrasena(e.target.value)}
+            placeholder="Mínimo 4 caracteres, sin espacios"
+            minLength={4}
+          />
+          <small className="form-help">Dejar vacío si no deseas cambiar la contraseña</small>
+        </div>
+
+        <div className="form-group">
+          <label>Confirmar nueva contraseña:</label>
+          <input
+            type="password"
+            value={confirmarContrasena}
+            onChange={(e) => setConfirmarContrasena(e.target.value)}
+            placeholder="Repite la nueva contraseña"
+            minLength={4}
+          />
         </div>
 
         <div className="form-actions">

@@ -14,7 +14,28 @@ const MainNavbar = () => {
 
   // Función para determinar si un botón está activo
   const isActive = (path) => {
-    return location.pathname === path;
+    // Verificar rutas exactas
+    if (location.pathname === path) return true;
+    
+    // Verificar rutas de organizaciones (detalles, editar, crear)
+    if (path === '/organizations' && location.pathname.startsWith('/organizations')) {
+      return true;
+    }
+    
+    // Verificar rutas de eventos (detalles, editar, crear, mis eventos)
+    if (path === '/events' && (
+      location.pathname.startsWith('/events') && 
+      !location.pathname.startsWith('/events/my-events')
+    )) {
+      return true;
+    }
+    
+    // Verificar rutas de mis eventos
+    if (path === '/events/my-events' && location.pathname.startsWith('/events/my-events')) {
+      return true;
+    }
+    
+    return false;
   };
 
   // Función para determinar si estamos en una página de perfil
@@ -45,6 +66,12 @@ const MainNavbar = () => {
           >
             Eventos
           </button>
+          <button 
+            className={`nav-btn ${isActive('/events/my-events') ? 'active' : ''}`} 
+            onClick={() => navigate("/events/my-events")}
+          >
+            Mis Eventos
+          </button>
         </div>
 
         {/* Lado derecho - Información del usuario */}
@@ -53,12 +80,12 @@ const MainNavbar = () => {
             Hola, {user?.nombre} ({user?.rol})
           </span>
           <img
-            src="./campana.png"
+            src="/campana.png"
             alt="Notificaciones"
             className="icon"
           />
           <img
-            src="./perfil.png"
+            src="/perfil.png"
             alt="Perfil"
             className={`profile-img ${isProfilePage() ? 'active' : ''}`}
             onClick={() => navigate("/EditarPerfil")}

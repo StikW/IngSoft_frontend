@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { createEvent } from "../services/eventService";
 import { getAllOrganizations } from "../services/organizationService";
 import { getStoredUser } from "../services/authService";
+import MainNavbar from "../components/MainNavbar";
 import "./CreateEvent.css";
 
 const CreateEvent = () => {
@@ -15,7 +16,7 @@ const CreateEvent = () => {
     fecha_fin: "",
     lugar: "",
     unidad_academica_id: "",
-    organizacion_externa_id: "",
+    organizaciones_externas_ids: [],
     aval_pdf: null,
     acta_comite_pdf: null
   });
@@ -48,6 +49,23 @@ const CreateEvent = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
+  };
+
+  const handleOrganizationChange = (e) => {
+    const selectedId = parseInt(e.target.value);
+    if (selectedId === 0) return; // Si selecciona "Seleccionar..."
+    
+    const currentIds = form.organizaciones_externas_ids;
+    if (!currentIds.includes(selectedId)) {
+      setForm({ ...form, organizaciones_externas_ids: [...currentIds, selectedId] });
+    }
+  };
+
+  const removeOrganization = (idToRemove) => {
+    setForm({ 
+      ...form, 
+      organizaciones_externas_ids: form.organizaciones_externas_ids.filter(id => id !== idToRemove) 
+    });
   };
 
   const handleFileChange = (e) => {
@@ -86,8 +104,9 @@ const CreateEvent = () => {
       if (form.unidad_academica_id) {
         formData.append("unidad_academica_id", form.unidad_academica_id);
       }
-      if (form.organizacion_externa_id) {
-        formData.append("organizacion_externa_id", form.organizacion_externa_id);
+      if (form.organizaciones_externas_ids.length > 0) {
+        // Enviar como string separado por comas para FormData
+        formData.append("organizaciones_externas_ids", form.organizaciones_externas_ids.join(','));
       }
       if (form.aval_pdf) {
         formData.append("aval_pdf", form.aval_pdf);
@@ -114,17 +133,20 @@ const CreateEvent = () => {
 
   return (
     <div className="create-event-container">
-      <div className="form-header">
-        <h1>Crear Nuevo Evento</h1>
-        <button 
-          className="btn-back" 
-          onClick={() => navigate("/events")}
-        >
-          ← Volver
-        </button>
-      </div>
+      <MainNavbar />
+      
+      <div className="create-event-content content-with-navbar">
+        <div className="form-header">
+          <h1>Crear Nuevo Evento</h1>
+          <button 
+            className="btn-back" 
+            onClick={() => navigate("/events")}
+          >
+            ← Volver
+          </button>
+        </div>
 
-      <form onSubmit={handleSubmit} className="event-form">
+        <form onSubmit={handleSubmit} className="event-form">
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="titulo">Título del Evento *</label>
@@ -205,21 +227,45 @@ const CreateEvent = () => {
             />
           </div>
           <div className="form-group">
-            <label htmlFor="organizacion_externa_id">Organización Externa</label>
+            <label htmlFor="organizaciones_externas_ids">Organizaciones Externas</label>
             <select
-              id="organizacion_externa_id"
-              name="organizacion_externa_id"
-              value={form.organizacion_externa_id}
-              onChange={handleChange}
+              id="organizaciones_externas_ids"
+              name="organizaciones_externas_ids"
+              onChange={handleOrganizationChange}
               disabled={loadingOrgs}
+              defaultValue=""
             >
               <option value="">Seleccionar organización (opcional)</option>
-              {organizations.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.nombre}
-                </option>
-              ))}
+              {organizations
+                .filter(org => !form.organizaciones_externas_ids.includes(org.id))
+                .map((org) => (
+                  <option key={org.id} value={org.id}>
+                    {org.nombre}
+                  </option>
+                ))}
             </select>
+            {form.organizaciones_externas_ids.length > 0 && (
+              <div className="selected-organizations">
+                <p>Organizaciones seleccionadas:</p>
+                <ul>
+                  {form.organizaciones_externas_ids.map(id => {
+                    const org = organizations.find(o => o.id === id);
+                    return org ? (
+                      <li key={id}>
+                        {org.nombre}
+                        <button 
+                          type="button" 
+                          onClick={() => removeOrganization(id)}
+                          className="remove-org-btn"
+                        >
+                          ✕
+                        </button>
+                      </li>
+                    ) : null;
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 
@@ -267,6 +313,7 @@ const CreateEvent = () => {
           </button>
         </div>
       </form>
+      </div>
     </div>
   );
 };

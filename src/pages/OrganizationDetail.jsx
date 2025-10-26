@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { getOrganizationById } from "../services/organizationService";
+import { getStoredUser } from "../services/authService";
 import MainNavbar from "../components/MainNavbar";
 import "./OrganizationDetail.css";
 
@@ -10,6 +11,12 @@ const OrganizationDetail = () => {
   const [organization, setOrganization] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const user = getStoredUser();
+
+  // Verificar si el usuario puede gestionar organizaciones (secretario o administrador)
+  const canManageOrganizations = () => {
+    return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
+  };
 
   useEffect(() => {
     loadOrganization();
@@ -187,11 +194,13 @@ const OrganizationDetail = () => {
             </div>
             
             {/* Botón de editar integrado en el contenido */}
-            <div className="info-edit-button">
-              <Link to={`/organizations/${id}/edit`} className="btn-edit">
-                ✏️ Editar Organización
-              </Link>
-            </div>
+            {canManageOrganizations() && (
+              <div className="info-edit-button">
+                <Link to={`/organizations/${id}/edit`} className="btn-edit">
+                  ✏️ Editar Organización
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 

@@ -1,8 +1,14 @@
 /* CreateEvent.css */
 .create-event-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.create-event-content {
   max-width: 900px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 40px 20px 20px 20px;
+  margin-top: 20px;
 }
 
 .form-header {
@@ -148,6 +154,64 @@
   border-radius: var(--border-radius-md);
   margin-bottom: 20px;
   border: 1px solid var(--error-color);
+}
+
+.selected-organizations {
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--gray-50);
+  border-radius: 4px;
+  border: 1px solid var(--gray-200);
+}
+
+.selected-organizations p {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+.selected-organizations ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.selected-organizations li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  background: white;
+  border-radius: 4px;
+  border: 1px solid var(--gray-200);
+  font-size: 14px;
+  color: var(--gray-700);
+}
+
+.selected-organizations li:last-child {
+  margin-bottom: 0;
+}
+
+.remove-org-btn {
+  background: var(--error-color);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.remove-org-btn:hover {
+  background: var(--error-dark);
+  transform: scale(1.1);
 }
 
 /* Responsive */

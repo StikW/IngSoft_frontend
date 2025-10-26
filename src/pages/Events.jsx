@@ -15,6 +15,11 @@ const Events = () => {
   const [pagination, setPagination] = useState({});
   const user = getStoredUser();
 
+  // Verificar si el usuario puede gestionar eventos (secretario o administrador)
+  const canManageEvents = () => {
+    return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
+  };
+
   useEffect(() => {
     loadEvents();
   }, [currentPage, filter]);
@@ -71,9 +76,11 @@ const Events = () => {
       <div className="events-content content-with-navbar">
         <div className="events-header">
         <h1>Eventos</h1>
-        <Link to="/events/create" className="btn-primary">
-          Crear Evento
-        </Link>
+        {canManageEvents() && (
+          <Link to="/events/create" className="btn-primary">
+            Crear Evento
+          </Link>
+        )}
       </div>
 
       <div className="filter-section">
@@ -149,9 +156,9 @@ const Events = () => {
                         <strong>Organizador:</strong> {event.organizador_nombre}
                       </div>
                     )}
-                    {event.organizacion_nombre && (
+                    {event.organizaciones && event.organizaciones.length > 0 && (
                       <div className="detail-item">
-                        <strong>Organización:</strong> {event.organizacion_nombre}
+                        <strong>Organizaciones:</strong> {event.organizaciones.map(org => org.nombre).join(', ')}
                       </div>
                     )}
                   </div>
@@ -160,7 +167,7 @@ const Events = () => {
                     <Link to={`/events/${event.id}`} className="btn-secondary">
                       Ver Detalles
                     </Link>
-                    {(event.estado === 'borrador' || event.estado === 'rechazado') && (
+                    {canManageEvents() && (event.estado === 'borrador' || event.estado === 'rechazado') && (
                       <Link to={`/events/${event.id}/edit`} className="btn-outline">
                         Editar
                       </Link>

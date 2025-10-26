@@ -59,15 +59,25 @@ export const getEventsByStatus = async (estado = null, page = 1, limit = 10) => 
   }
 };
 
-// Obtener todos los eventos del usuario actual
-export const getUserEvents = async (page = 1, limit = 10) => {
+// HU1.4 - Obtener eventos del usuario organizador (Mis eventos)
+export const getMyEvents = async (filters = {}, page = 1, limit = 10) => {
   try {
-    const response = await api.get("/events", {
-      params: { page, limit }
-    });
+    const params = { page, limit, ...filters };
+    const response = await api.get("/events/my-events", { params });
     return response.data;
   } catch (error) {
     console.error("Error al obtener eventos del usuario:", error);
+    throw error.response?.data || { message: "Error al conectar con el servidor" };
+  }
+};
+
+// Obtener todas las unidades académicas
+export const getAllAcademicUnits = async () => {
+  try {
+    const response = await api.get("/events/academic-units");
+    return response.data;
+  } catch (error) {
+    console.error("Error al obtener unidades académicas:", error);
     throw error.response?.data || { message: "Error al conectar con el servidor" };
   }
 };

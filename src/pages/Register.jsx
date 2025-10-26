@@ -7,6 +7,7 @@ const Register = () => {
   const [form, setForm] = useState({
     nombre: "",
     correo: "",
+    telefono: "",
     contrasena: "",
     rol_id: 1, // Por defecto estudiante
   });
@@ -25,7 +26,7 @@ const Register = () => {
     setLoading(true);
 
     // Validación simple
-    if (!form.nombre || !form.correo || !form.contrasena) {
+    if (!form.nombre || !form.correo || !form.telefono || !form.contrasena) {
       setError("Todos los campos son obligatorios");
       setLoading(false);
       return;
@@ -39,9 +40,23 @@ const Register = () => {
       return;
     }
 
+    // Validar dominio institucional
+    if (!form.correo.toLowerCase().endsWith('@uao.edu.co')) {
+      setError("Solo se permiten correos electrónicos institucionales (@uao.edu.co)");
+      setLoading(false);
+      return;
+    }
+
     // Validar contraseña
     if (form.contrasena.length < 4) {
       setError("La contraseña debe tener al menos 4 caracteres");
+      setLoading(false);
+      return;
+    }
+
+    // Validar que la contraseña no contenga espacios
+    if (form.contrasena.includes(' ')) {
+      setError("La contraseña no puede contener espacios");
       setLoading(false);
       return;
     }
@@ -85,20 +100,36 @@ const Register = () => {
         </div>
 
         <div className="row">
-          <label className="field-label">Correo electrónico</label>
+          <label className="field-label">Correo electrónico institucional</label>
           <input
             className="field-input"
             type="email"
             name="correo"
-            placeholder="usuario@universidad.edu"
+            placeholder="usuario@uao.edu.co"
             value={form.correo}
+            onChange={handleChange}
+            required
+          />
+          <small style={{color: '#666', fontSize: '12px', marginTop: '4px'}}>
+            Solo se permiten correos con dominio @uao.edu.co
+          </small>
+        </div>
+
+        <div className="row">
+          <label className="field-label">Número de teléfono</label>
+          <input
+            className="field-input"
+            type="tel"
+            name="telefono"
+            placeholder="Ej: 3001234567"
+            value={form.telefono}
             onChange={handleChange}
             required
           />
         </div>
 
         <div className="row">
-          <label className="field-label">Rol</label>
+          <label className="field-label">Tipo de Usuario</label>
           <select
             className="field-input"
             name="rol_id"
@@ -108,9 +139,10 @@ const Register = () => {
           >
             <option value={1}>Estudiante</option>
             <option value={2}>Docente</option>
-            <option value={3}>Secretario</option>
-            <option value={4}>Administrador</option>
           </select>
+          <small style={{color: '#666', fontSize: '12px', marginTop: '4px'}}>
+            Selecciona tu rol institucional. Los secretarios y administradores están preconfigurados.
+          </small>
         </div>
 
         <div className="row">

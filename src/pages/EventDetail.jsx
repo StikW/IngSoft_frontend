@@ -1,0 +1,335 @@
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { getEventById } from "../services/eventService";
+import { getStoredUser } from "../services/authService";
+import MainNavbar from "../components/MainNavbar";
+import "./EventDetail.css";
+
+const EventDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [event, setEvent] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const user = getStoredUser();
+
+  // Verificar si el usuario puede gestionar eventos (secretario o administrador)
+  const canManageEvents = () => {
+    return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
+  };
+
+  useEffect(() => {
+    loadEvent();
+  }, [id]);
+
+  const loadEvent = async () => {
+    try {
+      setLoading(true);
+      const result = await getEventById(id);
+      
+      if (result.success) {
+        setEvent(result.data.event);
+      } else {
+        setError(result.message || "Error al cargar el evento");
+      }
+    } catch (err) {
+      setError("Error al cargar los datos del evento");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const getStatusColor = (estado) => {
+    switch (estado) {
+      case 'borrador': return 'status-draft';
+      case 'enviado': return 'status-sent';
+      case 'aprobado': return 'status-approved';
+      case 'rechazado': return 'status-rejected';
+      default: return 'status-draft';
+    }
+  };
+
+  const getStatusText = (estado) => {
+    switch (estado) {
+      case 'borrador': return 'Borrador';
+      case 'enviado': return 'Enviado';
+      case 'aprobado': return 'Aprobado';
+      case 'rechazado': return 'Rechazado';
+      default: return estado;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="event-detail-container">
+        <MainNavbar />
+        <div className="event-detail-content content-with-navbar">
+          <div className="loading">
+            <div className="loading-spinner"></div>
+            <p>Cargando información del evento...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="event-detail-container">
+        <MainNavbar />
+        <div className="event-detail-content content-with-navbar">
+          <div className="error-message">
+            <h2>Error</h2>
+            <p>{error}</p>
+            <button onClick={() => navigate("/events")} className="btn-primary">
+              Volver a Eventos
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!event) {
+    return (
+      <div className="event-detail-container">
+        <MainNavbar />
+        <div className="event-detail-content content-with-navbar">
+          <div className="no-data">
+            <h2>Evento no encontrado</h2>
+            <p>El evento que buscas no existe o ha sido eliminado.</p>
+            <button onClick={() => navigate("/events")} className="btn-primary">
+              Volver a Eventos
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="event-detail-container">
+      <MainNavbar />
+      
+      <div className="event-detail-content content-with-navbar">
+        {/* Header con navegación */}
+        <div className="detail-header">
+          <div className="header-left">
+            <div className="breadcrumb">
+              <Link to="/events" className="breadcrumb-link">
+                Eventos
+              </Link>
+              <span className="breadcrumb-separator">›</span>
+              <span className="breadcrumb-current">{event.titulo}</span>
+            </div>
+            <Link to="/events" className="btn-back">
+              ← Volver a Eventos
+            </Link>
+          </div>
+        </div>
+
+        {/* Información principal */}
+        <div className="event-detail-card">
+          <div className="card-header">
+            <h1>{event.titulo}</h1>
+            <div className="event-badges">
+              <span className={`status-badge ${getStatusColor(event.estado)}`}>
+                {getStatusText(event.estado)}
+              </span>
+              <span className="badge-type">
+                {event.tipo === 'academico' ? 'Académico' : 'Lúdico'}
+              </span>
+            </div>
+          </div>
+
+          <div className="card-content">
+            <div className="info-grid">
+              {/* Información básica */}
+              <div className="info-section">
+                <h3>Información General</h3>
+                <div className="info-items">
+                  <div className="info-item">
+                    <label>Descripción:</label>
+                    <span>{event.descripcion || 'No especificada'}</span>
+                  </div>
+                  
+                  <div className="info-item">
+                    <label>Tipo:</label>
+                    <span>{event.tipo === 'academico' ? 'Académico' : 'Lúdico'}</span>
+                  </div>
+                  
+                  <div className="info-item">
+                    <label>Estado:</label>
+                    <span className={`status-text ${getStatusColor(event.estado)}`}>
+                      {getStatusText(event.estado)}
+                    </span>
+                  </div>
+
+                  {event.unidad_academica_nombre && (
+                    <div className="info-item">
+                      <label>Unidad Académica:</label>
+                      <span>{event.unidad_academica_nombre}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Fechas y lugar */}
+              <div className="info-section">
+                <h3>Ubicación y Fechas</h3>
+                <div className="info-items">
+                  <div className="info-item">
+                    <label>Lugar:</label>
+                    <span>{event.lugar}</span>
+                  </div>
+                  
+                  <div className="info-item">
+                    <label>Fecha de Inicio:</label>
+                    <span>{formatDate(event.fecha_inicio)}</span>
+                  </div>
+                  
+                  <div className="info-item">
+                    <label>Fecha de Fin:</label>
+                    <span>{formatDate(event.fecha_fin)}</span>
+                  </div>
+
+                  {event.fecha_registro && (
+                    <div className="info-item">
+                      <label>Fecha de Registro:</label>
+                      <span>{formatDate(event.fecha_registro)}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Organizador */}
+              <div className="info-section">
+                <h3>Organizador</h3>
+                <div className="info-items">
+                  {event.organizador_nombre && (
+                    <div className="info-item">
+                      <label>Nombre:</label>
+                      <span>{event.organizador_nombre}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Organizaciones asociadas */}
+              {event.organizaciones && event.organizaciones.length > 0 && (
+                <div className="info-section">
+                  <h3>Organizaciones Asociadas</h3>
+                  <div className="info-items">
+                    {event.organizaciones.map((org, index) => (
+                      <div key={index} className="info-item">
+                        <label>{index === 0 ? 'Organizaciones:' : ''}</label>
+                        <span>
+                          <Link to={`/organizations/${org.organizacion_externa_id}`} className="org-link">
+                            {org.nombre}
+                          </Link>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Responsables */}
+              {event.responsables && event.responsables.length > 0 && (
+                <div className="info-section">
+                  <h3>Responsables</h3>
+                  <div className="info-items">
+                    {event.responsables.map((resp, index) => (
+                      <div key={index} className="info-item">
+                        <label>{resp.nombre}:</label>
+                        <span className="badge-role">{resp.rol_responsable}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Documentos */}
+              {(event.aval_pdf || event.acta_comite_pdf) && (
+                <div className="info-section">
+                  <h3>Documentos</h3>
+                  <div className="info-items">
+                    {event.aval_pdf && (
+                      <div className="info-item">
+                        <label>Aval PDF:</label>
+                        <span>
+                          <a 
+                            href={`/uploads/${event.aval_pdf}`} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="document-link"
+                          >
+                            📄 Ver aval
+                          </a>
+                        </span>
+                      </div>
+                    )}
+                    
+                    {event.acta_comite_pdf && (
+                      <div className="info-item">
+                        <label>Acta del Comité:</label>
+                        <span>
+                          <a 
+                            href={`/uploads/${event.acta_comite_pdf}`} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="document-link"
+                          >
+                            📄 Ver acta
+                          </a>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Justificación de rechazo */}
+              {event.estado === 'rechazado' && event.justificacion_rechazo && (
+                <div className="info-section">
+                  <h3>Justificación de Rechazo</h3>
+                  <div className="info-items">
+                    <div className="info-item">
+                      <span className="rejection-text">{event.justificacion_rechazo}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            {/* Botones de acción */}
+            <div className="card-actions">
+              {canManageEvents() && (event.estado === 'borrador' || event.estado === 'rechazado') && (
+                <Link to={`/events/${id}/edit`} className="btn-edit">
+                  ✏️ Editar Evento
+                </Link>
+              )}
+              {event.estado === 'borrador' && (
+                <Link to={`/events/${id}/submit`} className="btn-submit">
+                  📤 Enviar a Validación
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default EventDetail;
+

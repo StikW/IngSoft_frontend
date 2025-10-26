@@ -11,6 +11,8 @@ import OrganizationDetail from "./pages/OrganizationDetail";
 import EditOrganization from "./pages/EditOrganization";
 import Events from "./pages/Events";
 import CreateEvent from "./pages/CreateEvent";
+import EventDetail from "./pages/EventDetail";
+import MyEvents from "./pages/MyEvents";
 import { isAuthenticated } from "./services/authService";
 
 // Componente para proteger rutas que requieren autenticación
@@ -96,10 +98,18 @@ export default function App() {
         } 
       />
       <Route 
+        path="/events/my-events" 
+        element={
+          <ProtectedRoute>
+            <MyEvents />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
         path="/events/:id" 
         element={
           <ProtectedRoute>
-            <div>Ver Evento (Por implementar)</div>
+            <EventDetail />
           </ProtectedRoute>
         } 
       />
