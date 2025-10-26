@@ -103,3 +103,14 @@ export const getAllAcademicUnits = async () => {
     throw error.response?.data || { message: "Error al conectar con el servidor" };
   }
 };
+
+// HU1.3 - Eliminar evento
+export const deleteEvent = async (id) => {
+  try {
+    const response = await api.delete(`/events/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error al eliminar evento:", error);
+    throw error.response?.data || { message: "Error al conectar con el servidor" };
+  }
+};

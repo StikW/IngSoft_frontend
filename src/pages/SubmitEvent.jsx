@@ -29,9 +29,9 @@ const SubmitEvent = () => {
       if (result.success) {
         setEvent(result.data.event);
         
-        // Si el evento no está en estado borrador, mostrar error
-        if (result.data.event.estado !== 'borrador') {
-          setError('Solo se pueden enviar a validación eventos en estado "borrador"');
+        // Si el evento no está en estado borrador o rechazado, mostrar error
+        if (!['borrador', 'rechazado'].includes(result.data.event.estado)) {
+          setError('Solo se pueden enviar a validación eventos en estado "borrador" o "rechazado"');
         }
       } else {
         setError(result.message || "Error al cargar el evento");
@@ -110,9 +110,9 @@ const SubmitEvent = () => {
           // Vista de éxito
           <div className="success-card">
             <div className="success-icon">✅</div>
-            <h1>¡Evento Enviado Exitosamente!</h1>
+            <h1>¡Evento {event.estado === 'rechazado' ? 'Reenviado' : 'Enviado'} Exitosamente!</h1>
             <p className="success-message-text">
-              Tu evento "<strong>{event.titulo}</strong>" ha sido enviado a la Secretaría Académica para su revisión y aprobación.
+              Tu evento "<strong>{event.titulo}</strong>" ha sido {event.estado === 'rechazado' ? 'reenviado' : 'enviado'} a la Secretaría Académica para su revisión y aprobación.
             </p>
             <div className="success-details">
               <p><strong>Estado actual:</strong> Enviado</p>
@@ -129,7 +129,7 @@ const SubmitEvent = () => {
           // Vista de confirmación
           <div className="confirmation-card">
             <div className="card-header">
-              <h1>Enviar Evento a Validación</h1>
+              <h1>{event.estado === 'rechazado' ? 'Reenviar Evento a Validación' : 'Enviar Evento a Validación'}</h1>
               <div className="warning-icon">⚠️</div>
             </div>
 
@@ -159,10 +159,22 @@ const SubmitEvent = () => {
               )}
             </div>
 
+            {event.estado === 'rechazado' && event.justificacion_rechazo && (
+              <div className="rejection-info">
+                <h3>Justificación de Rechazo Anterior</h3>
+                <div className="rejection-text">
+                  {event.justificacion_rechazo}
+                </div>
+                <p className="rejection-note">
+                  <strong>Nota:</strong> Por favor, revisa los comentarios anteriores y realiza las correcciones necesarias antes de reenviar el evento.
+                </p>
+              </div>
+            )}
+
             <div className="confirmation-info">
               <h3>Información Importante</h3>
               <ul>
-                <li>El evento será enviado a la Secretaría Académica para su revisión</li>
+                <li>El evento será {event.estado === 'rechazado' ? 'reenviado' : 'enviado'} a la Secretaría Académica para su revisión</li>
                 <li>Una vez enviado, no podrás modificarlo hasta que sea evaluado</li>
                 <li>Recibirás una notificación cuando el evento sea aprobado o rechazado</li>
                 <li>Si es rechazado, podrás modificarlo y volver a enviarlo</li>
@@ -183,9 +195,9 @@ const SubmitEvent = () => {
               <button 
                 onClick={handleSubmit}
                 className="btn-submit"
-                disabled={submitting || event.estado !== 'borrador'}
+                disabled={submitting || !['borrador', 'rechazado'].includes(event.estado)}
               >
-                {submitting ? "Enviando..." : "Enviar a Validación"}
+                {submitting ? "Enviando..." : (event.estado === 'rechazado' ? "Reenviar a Validación" : "Enviar a Validación")}
               </button>
             </div>
           </div>

@@ -1,18 +1,22 @@
 // src/pages/Organizations.jsx
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { getAllOrganizations, searchOrganizations } from "../services/organizationService";
+import { getAllOrganizations, searchOrganizations, deleteOrganization } from "../services/organizationService";
 import { getStoredUser } from "../services/authService";
 import MainNavbar from "../components/MainNavbar";
+import DeleteConfirmationModal from "../components/DeleteConfirmationModal";
 import "./Organizations.css";
 
 const Organizations = () => {
   const [organizations, setOrganizations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState({});
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, organization: null });
+  const [deleting, setDeleting] = useState(false);
   const user = getStoredUser();
 
   useEffect(() => {
@@ -22,6 +26,8 @@ const Organizations = () => {
   const loadOrganizations = async () => {
     try {
       setLoading(true);
+      setError(""); // Limpiar errores
+      setSuccess(""); // Limpiar mensajes de éxito
       const result = await getAllOrganizations(currentPage, 10);
       
       if (result.success) {
@@ -44,6 +50,8 @@ const Organizations = () => {
 
     try {
       setLoading(true);
+      setError(""); // Limpiar errores
+      setSuccess(""); // Limpiar mensajes de éxito
       const result = await searchOrganizations({ nombre: searchTerm });
       
       if (result.success) {
@@ -60,6 +68,45 @@ const Organizations = () => {
 
   const canManageOrganizations = () => {
     return user && ['secretario', 'administrador'].includes(user.rol);
+  };
+
+  // Funciones para manejar la eliminación
+  const handleDeleteClick = (organization) => {
+    setDeleteModal({ isOpen: true, organization });
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteModal.organization) return;
+    
+    try {
+      setDeleting(true);
+      setError(""); // Limpiar errores anteriores
+      setSuccess(""); // Limpiar mensajes de éxito anteriores
+      
+      const result = await deleteOrganization(deleteModal.organization.id);
+      
+      if (result.success) {
+        // Recargar la lista de organizaciones
+        await loadOrganizations();
+        setDeleteModal({ isOpen: false, organization: null });
+        // Mostrar mensaje de éxito
+        setSuccess(`✅ Organización "${deleteModal.organization.nombre}" eliminada exitosamente`);
+        
+        // Limpiar el mensaje de éxito después de 5 segundos
+        setTimeout(() => {
+          setSuccess("");
+        }, 5000);
+      }
+    } catch (error) {
+      console.error('Error al eliminar organización:', error);
+      setError(error.message || 'Error al eliminar la organización');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteModal({ isOpen: false, organization: null });
   };
 
   return (
@@ -92,6 +139,7 @@ const Organizations = () => {
       </div>
 
       {error && <div className="error-message">{error}</div>}
+      {success && <div className="success-message">{success}</div>}
 
       {loading ? (
         <div className="loading">Cargando organizaciones...</div>
@@ -120,6 +168,14 @@ const Organizations = () => {
                       <Link to={`/organizations/${org.id}/edit`} className="btn-outline">
                         Editar
                       </Link>
+                    )}
+                    {canManageOrganizations() && (
+                      <button 
+                        onClick={() => handleDeleteClick(org)}
+                        className="btn-delete"
+                      >
+                        🗑️ Eliminar
+                      </button>
                     )}
                   </div>
                 </div>
@@ -151,6 +207,16 @@ const Organizations = () => {
         </>
       )}
       </div>
+      
+      {/* Modal de confirmación de eliminación */}
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={handleDeleteCancel}
+        onConfirm={handleDeleteConfirm}
+        title={deleteModal.organization?.nombre}
+        message="¿Estás seguro de que deseas eliminar esta organización?"
+        isLoading={deleting}
+      />
     </div>
   );
 };

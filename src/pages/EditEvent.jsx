@@ -12,6 +12,9 @@ const EditEvent = () => {
   const navigate = useNavigate();
   const user = getStoredUser();
   
+  console.log('🚀 EditEvent: Componente iniciado con ID:', id);
+  console.log('👤 EditEvent: Usuario actual:', user);
+  
   const [form, setForm] = useState({
     titulo: "",
     descripcion: "",
@@ -22,7 +25,8 @@ const EditEvent = () => {
     unidad_academica_id: "",
     organizaciones_externas_ids: [],
     aval_pdf: null,
-    acta_comite_pdf: null
+    acta_comite_pdf: null,
+    organizador_id: null
   });
 
   const [organizations, setOrganizations] = useState([]);
@@ -40,10 +44,13 @@ const EditEvent = () => {
   const loadEvent = async () => {
     try {
       setLoading(true);
+      console.log('🔍 EditEvent: Cargando evento con ID:', id);
       const result = await getEventById(id);
       
       if (result.success) {
         const event = result.data.event;
+        console.log('✅ EditEvent: Evento cargado:', event);
+        console.log('📊 EditEvent: Estado del evento:', event.estado);
         
         // Formatear fechas para inputs de tipo date (YYYY-MM-DD)
         const formatDateForInput = (dateString) => {
@@ -65,14 +72,16 @@ const EditEvent = () => {
           unidad_academica_id: event.unidad_academica_id || "",
           organizaciones_externas_ids: event.organizaciones?.map(org => org.id) || [],
           aval_pdf: null,
-          acta_comite_pdf: null
+          acta_comite_pdf: null,
+          organizador_id: event.organizador_id || null
         });
       } else {
+        console.error('❌ EditEvent: Error al cargar evento:', result.message);
         setError(result.message || "Error al cargar el evento");
       }
     } catch (err) {
+      console.error('❌ EditEvent: Error en loadEvent:', err);
       setError("Error al cargar los datos del evento");
-      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -125,6 +134,9 @@ const EditEvent = () => {
     setSuccess("");
     setSaving(true);
 
+    console.log('💾 EditEvent: Iniciando actualización del evento:', id);
+    console.log('📝 EditEvent: Datos del formulario:', form);
+
     // Validación
     if (!form.titulo || !form.descripcion || !form.fecha_inicio || !form.fecha_fin || !form.lugar) {
       setError("Los campos título, descripción, fechas y lugar son obligatorios");
@@ -150,18 +162,22 @@ const EditEvent = () => {
         unidad_academica_id: form.unidad_academica_id || null
       };
 
+      console.log('📤 EditEvent: Enviando datos al backend:', eventData);
       const result = await updateEvent(id, eventData);
+      console.log('📥 EditEvent: Respuesta del backend:', result);
 
       if (result.success) {
         setSuccess("Evento actualizado exitosamente 🎉");
         setTimeout(() => {
+          console.log('🔄 EditEvent: Redirigiendo a detalles del evento');
           navigate(`/events/${id}`);
         }, 1500);
       } else {
+        console.error('❌ EditEvent: Error en la respuesta:', result.message);
         setError(result.message || "Error al actualizar el evento");
       }
     } catch (err) {
-      console.error("Error al actualizar evento:", err);
+      console.error("❌ EditEvent: Error al actualizar evento:", err);
       setError(err.message || "Error en el servidor");
     } finally {
       setSaving(false);
@@ -173,7 +189,21 @@ const EditEvent = () => {
     return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
   };
 
-  if (!canManageEvents()) {
+  const isOrganizer = () => {
+    return user && (user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente');
+  };
+
+  // Verificar si el usuario puede editar este evento específico
+  const canEditThisEvent = () => {
+    if (canManageEvents()) return true; // Secretarios y administradores pueden editar cualquier evento
+    if (isOrganizer() && form.organizador_id && user.id === form.organizador_id) return true; // Organizadores pueden editar sus propios eventos
+    return false;
+  };
+
+  if (!canEditThisEvent()) {
+    console.log('❌ EditEvent: Usuario no tiene permisos para editar este evento');
+    console.log('👤 Usuario:', user);
+    console.log('📝 Form organizador_id:', form.organizador_id);
     navigate("/events");
     return null;
   }

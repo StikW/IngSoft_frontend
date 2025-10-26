@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { getMyEvents } from "../services/eventService";
+import { getMyEvents, deleteEvent } from "../services/eventService";
 import { getStoredUser } from "../services/authService";
 import MainNavbar from "../components/MainNavbar";
+import DeleteConfirmationModal from "../components/DeleteConfirmationModal";
 import "./MyEvents.css";
 
 const MyEvents = () => {
@@ -13,6 +14,8 @@ const MyEvents = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState({});
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, event: null });
+  const [deleting, setDeleting] = useState(false);
   const user = getStoredUser();
 
   // Verificar si el usuario es organizador (estudiante o docente)
@@ -93,6 +96,37 @@ const MyEvents = () => {
       month: 'short',
       day: 'numeric'
     });
+  };
+
+  // Funciones para manejar la eliminación
+  const handleDeleteClick = (event) => {
+    setDeleteModal({ isOpen: true, event });
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteModal.event) return;
+    
+    try {
+      setDeleting(true);
+      const result = await deleteEvent(deleteModal.event.id);
+      
+      if (result.success) {
+        // Recargar la lista de eventos
+        await loadEvents();
+        setDeleteModal({ isOpen: false, event: null });
+        // Mostrar mensaje de éxito (opcional)
+        console.log('Evento eliminado exitosamente');
+      }
+    } catch (error) {
+      console.error('Error al eliminar evento:', error);
+      setError(error.message || 'Error al eliminar el evento');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteModal({ isOpen: false, event: null });
   };
 
   return (
@@ -218,10 +252,18 @@ const MyEvents = () => {
                             Editar
                           </Link>
                         )}
-                        {isOrganizer() && isEventOrganizer(event) && event.estado === 'borrador' && (
+                        {isOrganizer() && isEventOrganizer(event) && (event.estado === 'borrador' || event.estado === 'rechazado') && (
                           <Link to={`/events/${event.id}/submit`} className="btn-primary">
                             Enviar a Validación
                           </Link>
+                        )}
+                        {isOrganizer() && isEventOrganizer(event) && event.estado === 'borrador' && (
+                          <button 
+                            onClick={() => handleDeleteClick(event)}
+                            className="btn-delete"
+                          >
+                            🗑️ Eliminar
+                          </button>
                         )}
                       </div>
                     </div>
@@ -254,6 +296,16 @@ const MyEvents = () => {
           </>
         )}
       </div>
+      
+      {/* Modal de confirmación de eliminación */}
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={handleDeleteCancel}
+        onConfirm={handleDeleteConfirm}
+        title={deleteModal.event?.titulo}
+        message="¿Estás seguro de que deseas eliminar este evento?"
+        isLoading={deleting}
+      />
     </div>
   );
 };

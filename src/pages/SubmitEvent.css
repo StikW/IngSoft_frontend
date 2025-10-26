@@ -140,6 +140,42 @@
   color: var(--gray-900);
 }
 
+/* Rejection Info */
+.rejection-info {
+  background: #f8d7da;
+  border-left: 4px solid #dc3545;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+}
+
+.rejection-info h3 {
+  color: #721c24;
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+.rejection-text {
+  background: white;
+  padding: 15px;
+  border-radius: 6px;
+  border: 1px solid #f5c6cb;
+  color: #721c24;
+  font-style: italic;
+  margin-bottom: 15px;
+  line-height: 1.5;
+}
+
+.rejection-note {
+  color: #721c24;
+  margin: 0;
+  font-size: 14px;
+}
+
+.rejection-note strong {
+  color: #721c24;
+}
+
 .confirmation-info {
   background: #fff3cd;
   border-left: 4px solid #ffc107;

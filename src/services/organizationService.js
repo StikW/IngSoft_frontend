@@ -57,3 +57,14 @@ export const getAllOrganizations = async (page = 1, limit = 10) => {
     throw error.response?.data || { message: "Error al conectar con el servidor" };
   }
 };
+
+// HU2.5 - Eliminación de organización externa
+export const deleteOrganization = async (id) => {
+  try {
+    const response = await api.delete(`/organizations/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error al eliminar organización:", error);
+    throw error.response?.data || { message: "Error al conectar con el servidor" };
+  }
+};

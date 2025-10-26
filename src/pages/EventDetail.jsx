@@ -73,6 +73,11 @@ const EventDetail = () => {
       if (result.success) {
         alert('✅ Evento aprobado exitosamente');
         loadEvent(); // Recargar el evento para mostrar el nuevo estado
+        
+        // Refrescar notificaciones si la función está disponible
+        if (window.refreshNotifications) {
+          await window.refreshNotifications();
+        }
       } else {
         setError(result.message || "Error al aprobar el evento");
       }
@@ -99,6 +104,11 @@ const EventDetail = () => {
         setShowRejectModal(false);
         setRejectJustification("");
         loadEvent(); // Recargar el evento para mostrar el nuevo estado
+        
+        // Refrescar notificaciones si la función está disponible
+        if (window.refreshNotifications) {
+          await window.refreshNotifications();
+        }
       } else {
         setError(result.message || "Error al rechazar el evento");
       }
@@ -380,7 +390,7 @@ const EventDetail = () => {
                   ✏️ Editar Evento
                 </Link>
               )}
-              {isOrganizer() && isEventOrganizer() && event.estado === 'borrador' && (
+              {isOrganizer() && isEventOrganizer() && (event.estado === 'borrador' || event.estado === 'rechazado') && (
                 <Link to={`/events/${id}/submit`} className="btn-submit">
                   📤 Enviar a Validación
                 </Link>
