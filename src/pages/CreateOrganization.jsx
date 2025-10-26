@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createOrganization } from "../services/organizationService";
 import { getStoredUser } from "../services/authService";
+import MainNavbar from "../components/MainNavbar";
 import "./CreateOrganization.css";
 
 const CreateOrganization = () => {
@@ -79,15 +80,17 @@ const CreateOrganization = () => {
 
   return (
     <div className="create-organization-container">
-      <div className="form-header">
-        <h1>Crear Nueva Organización</h1>
-        <button 
-          className="btn-back" 
-          onClick={() => navigate("/organizations")}
-        >
-          ← Volver
-        </button>
-      </div>
+      <MainNavbar />
+      <div className="create-organization-content content-with-navbar">
+        <div className="form-header">
+          <h1>Crear Nueva Organización</h1>
+          <button 
+            className="btn-back" 
+            onClick={() => navigate("/organizations")}
+          >
+            ← Volver
+          </button>
+        </div>
 
       <form onSubmit={handleSubmit} className="organization-form">
         <div className="form-row">
@@ -205,6 +208,7 @@ const CreateOrganization = () => {
           </button>
         </div>
       </form>
+      </div>
     </div>
   );
 };

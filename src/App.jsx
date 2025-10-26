@@ -12,6 +12,8 @@ import EditOrganization from "./pages/EditOrganization";
 import Events from "./pages/Events";
 import CreateEvent from "./pages/CreateEvent";
 import EventDetail from "./pages/EventDetail";
+import EditEvent from "./pages/EditEvent";
+import SubmitEvent from "./pages/SubmitEvent";
 import MyEvents from "./pages/MyEvents";
 import { isAuthenticated } from "./services/authService";
 
@@ -117,7 +119,7 @@ export default function App() {
         path="/events/:id/edit" 
         element={
           <ProtectedRoute>
-            <div>Editar Evento (Por implementar)</div>
+            <EditEvent />
           </ProtectedRoute>
         } 
       />
@@ -125,7 +127,7 @@ export default function App() {
         path="/events/:id/submit" 
         element={
           <ProtectedRoute>
-            <div>Enviar Evento a Validación (Por implementar)</div>
+            <SubmitEvent />
           </ProtectedRoute>
         } 
       />

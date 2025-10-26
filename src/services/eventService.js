@@ -34,6 +34,28 @@ export const submitEventForValidation = async (id) => {
   }
 };
 
+// HU4.1 - Aprobar evento
+export const approveEvent = async (id) => {
+  try {
+    const response = await api.post(`/events/${id}/approve`);
+    return response.data;
+  } catch (error) {
+    console.error("Error al aprobar evento:", error);
+    throw error.response?.data || { message: "Error al conectar con el servidor" };
+  }
+};
+
+// HU4.1 - Rechazar evento
+export const rejectEvent = async (id, justificacion) => {
+  try {
+    const response = await api.post(`/events/${id}/reject`, { justificacion });
+    return response.data;
+  } catch (error) {
+    console.error("Error al rechazar evento:", error);
+    throw error.response?.data || { message: "Error al conectar con el servidor" };
+  }
+};
+
 // Obtener evento por ID
 export const getEventById = async (id) => {
   try {

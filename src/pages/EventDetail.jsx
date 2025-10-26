@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { getEventById } from "../services/eventService";
+import { getEventById, approveEvent, rejectEvent } from "../services/eventService";
 import { getStoredUser } from "../services/authService";
 import MainNavbar from "../components/MainNavbar";
 import "./EventDetail.css";
@@ -11,6 +11,9 @@ const EventDetail = () => {
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectJustification, setRejectJustification] = useState("");
+  const [processing, setProcessing] = useState(false);
   const user = getStoredUser();
 
   // Verificar si el usuario puede gestionar eventos (secretario o administrador)
@@ -46,6 +49,55 @@ const EventDetail = () => {
       month: 'long',
       day: 'numeric'
     });
+  };
+
+  const handleApprove = async () => {
+    if (!window.confirm('¿Estás seguro de que deseas aprobar este evento?')) {
+      return;
+    }
+
+    try {
+      setProcessing(true);
+      const result = await approveEvent(id);
+      
+      if (result.success) {
+        alert('✅ Evento aprobado exitosamente');
+        loadEvent(); // Recargar el evento para mostrar el nuevo estado
+      } else {
+        setError(result.message || "Error al aprobar el evento");
+      }
+    } catch (err) {
+      console.error("Error al aprobar evento:", err);
+      setError(err.message || "Error al aprobar el evento");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleReject = async () => {
+    if (!rejectJustification.trim()) {
+      setError("Debes proporcionar una justificación para rechazar el evento");
+      return;
+    }
+
+    try {
+      setProcessing(true);
+      const result = await rejectEvent(id, rejectJustification);
+      
+      if (result.success) {
+        alert('⚠️ Evento rechazado exitosamente');
+        setShowRejectModal(false);
+        setRejectJustification("");
+        loadEvent(); // Recargar el evento para mostrar el nuevo estado
+      } else {
+        setError(result.message || "Error al rechazar el evento");
+      }
+    } catch (err) {
+      console.error("Error al rechazar evento:", err);
+      setError(err.message || "Error al rechazar el evento");
+    } finally {
+      setProcessing(false);
+    }
   };
 
   const getStatusColor = (estado) => {
@@ -323,7 +375,65 @@ const EventDetail = () => {
                   📤 Enviar a Validación
                 </Link>
               )}
+              {/* Botones de evaluación para secretarios/administradores */}
+              {canManageEvents() && event.estado === 'enviado' && (
+                <>
+                  <button 
+                    onClick={handleApprove}
+                    className="btn-approve"
+                    disabled={processing}
+                  >
+                    ✅ Aprobar Evento
+                  </button>
+                  <button 
+                    onClick={() => setShowRejectModal(true)}
+                    className="btn-reject"
+                    disabled={processing}
+                  >
+                    ❌ Rechazar Evento
+                  </button>
+                </>
+              )}
             </div>
+
+            {/* Modal de rechazo */}
+            {showRejectModal && (
+              <div className="modal-overlay">
+                <div className="modal-content">
+                  <h3>Rechazar Evento</h3>
+                  <p>¿Estás seguro de que deseas rechazar este evento?</p>
+                  <div className="form-group">
+                    <label>Justificación del rechazo *</label>
+                    <textarea
+                      value={rejectJustification}
+                      onChange={(e) => setRejectJustification(e.target.value)}
+                      placeholder="Ingresa la razón por la cual se rechaza este evento..."
+                      rows={4}
+                      required
+                    />
+                  </div>
+                  <div className="modal-actions">
+                    <button 
+                      onClick={() => {
+                        setShowRejectModal(false);
+                        setRejectJustification("");
+                      }}
+                      className="btn-cancel"
+                      disabled={processing}
+                    >
+                      Cancelar
+                    </button>
+                    <button 
+                      onClick={handleReject}
+                      className="btn-confirm-reject"
+                      disabled={processing}
+                    >
+                      {processing ? "Rechazando..." : "Confirmar Rechazo"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
