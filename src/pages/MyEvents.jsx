@@ -18,6 +18,11 @@ const MyEvents = () => {
   const [deleting, setDeleting] = useState(false);
   const user = getStoredUser();
 
+  // Verificar si el usuario puede gestionar eventos (secretario o administrador)
+  const canManageEvents = () => {
+    return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
+  };
+
   // Verificar si el usuario es organizador (estudiante o docente)
   const isOrganizer = () => {
     return user && (user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente');
@@ -26,6 +31,26 @@ const MyEvents = () => {
   // Verificar si el usuario es el organizador de un evento específico
   const isEventOrganizer = (event) => {
     return event && user && event.organizador_id === user.id;
+  };
+
+  // Verificar si el usuario puede eliminar un evento específico
+  const canDeleteEvent = (event) => {
+    // Solo se pueden eliminar eventos en estado 'borrador'
+    if (event.estado !== 'borrador') {
+      return false;
+    }
+    
+    // Secretarios y administradores pueden eliminar cualquier evento en borrador
+    if (canManageEvents()) {
+      return true;
+    }
+    
+    // Organizadores pueden eliminar solo sus propios eventos en borrador
+    if (isOrganizer() && isEventOrganizer(event)) {
+      return true;
+    }
+    
+    return false;
   };
 
   useEffect(() => {
@@ -257,7 +282,7 @@ const MyEvents = () => {
                             Enviar a Validación
                           </Link>
                         )}
-                        {isOrganizer() && isEventOrganizer(event) && event.estado === 'borrador' && (
+                        {canDeleteEvent(event) && (
                           <button 
                             onClick={() => handleDeleteClick(event)}
                             className="btn-delete"

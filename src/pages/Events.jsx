@@ -33,6 +33,26 @@ const Events = () => {
     return event && user && event.organizador_id === user.id;
   };
 
+  // Verificar si el usuario puede eliminar un evento específico
+  const canDeleteEvent = (event) => {
+    // Solo se pueden eliminar eventos en estado 'borrador'
+    if (event.estado !== 'borrador') {
+      return false;
+    }
+    
+    // Secretarios y administradores pueden eliminar cualquier evento en borrador
+    if (canManageEvents()) {
+      return true;
+    }
+    
+    // Organizadores pueden eliminar solo sus propios eventos en borrador
+    if (isOrganizer() && isEventOrganizer(event)) {
+      return true;
+    }
+    
+    return false;
+  };
+
   useEffect(() => {
     loadEvents();
   }, [currentPage, filter]);
@@ -221,7 +241,7 @@ const Events = () => {
                         Enviar a Validación
                       </Link>
                     )}
-                    {isOrganizer() && isEventOrganizer(event) && event.estado === 'borrador' && (
+                    {canDeleteEvent(event) && (
                       <button 
                         onClick={() => handleDeleteClick(event)}
                         className="btn-delete"

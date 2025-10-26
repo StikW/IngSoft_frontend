@@ -17,7 +17,16 @@ const Register = () => {
   const navigate = useNavigate();
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    
+    // Validación especial para teléfono - solo números
+    if (name === 'telefono') {
+      // Remover cualquier carácter que no sea número
+      const numericValue = value.replace(/[^0-9]/g, '');
+      setForm({ ...form, [name]: numericValue });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -57,6 +66,13 @@ const Register = () => {
     // Validar que la contraseña no contenga espacios
     if (form.contrasena.includes(' ')) {
       setError("La contraseña no puede contener espacios");
+      setLoading(false);
+      return;
+    }
+
+    // Validar teléfono - solo números y longitud mínima
+    if (!form.telefono || form.telefono.length < 7) {
+      setError("El número de teléfono debe tener al menos 7 dígitos");
       setLoading(false);
       return;
     }

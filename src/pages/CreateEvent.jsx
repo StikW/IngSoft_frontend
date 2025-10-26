@@ -92,6 +92,13 @@ const CreateEvent = () => {
       return;
     }
 
+    // Validar que se seleccione al menos una organización externa
+    if (!form.organizaciones_externas_ids || form.organizaciones_externas_ids.length === 0) {
+      setError("Debe seleccionar al menos una organización externa");
+      setLoading(false);
+      return;
+    }
+
     try {
       const formData = new FormData();
       formData.append("titulo", form.titulo);
@@ -227,7 +234,7 @@ const CreateEvent = () => {
             />
           </div>
           <div className="form-group">
-            <label htmlFor="organizaciones_externas_ids">Organizaciones Externas</label>
+            <label htmlFor="organizaciones_externas_ids">Organizaciones Externas *</label>
             <select
               id="organizaciones_externas_ids"
               name="organizaciones_externas_ids"
@@ -235,7 +242,7 @@ const CreateEvent = () => {
               disabled={loadingOrgs}
               defaultValue=""
             >
-              <option value="">Seleccionar organización (opcional)</option>
+              <option value="">Seleccionar organización (obligatorio)</option>
               {organizations
                 .filter(org => !form.organizaciones_externas_ids.includes(org.id))
                 .map((org) => (

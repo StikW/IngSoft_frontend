@@ -70,6 +70,12 @@ const EditarPerfil = () => {
       return;
     }
 
+    // Validar teléfono - solo números y longitud mínima
+    if (telefono.length < 7) {
+      setError("El número de teléfono debe tener al menos 7 dígitos");
+      return;
+    }
+
     // Validar contraseña si se proporciona
     if (nuevaContrasena || confirmarContrasena) {
       if (nuevaContrasena.length < 4) {
@@ -162,7 +168,11 @@ const EditarPerfil = () => {
           <input
             type="tel"
             value={telefono}
-            onChange={(e) => setTelefono(e.target.value)}
+            onChange={(e) => {
+              // Solo permitir números
+              const numericValue = e.target.value.replace(/[^0-9]/g, '');
+              setTelefono(numericValue);
+            }}
             placeholder="Ej: 3001234567"
             required
           />

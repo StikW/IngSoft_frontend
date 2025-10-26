@@ -30,7 +30,15 @@ const CreateOrganization = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+    
+    // Validación especial para teléfono - solo números
+    if (name === 'telefono') {
+      // Remover cualquier carácter que no sea número
+      const numericValue = value.replace(/[^0-9]/g, '');
+      setForm({ ...form, [name]: numericValue });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
   };
 
   const handleFileChange = (e) => {
@@ -45,6 +53,13 @@ const CreateOrganization = () => {
     // Validación
     if (!form.nombre || !form.representante_legal) {
       setError("Nombre y representante legal son campos obligatorios");
+      setLoading(false);
+      return;
+    }
+
+    // Validar teléfono si se proporciona - solo números y longitud mínima
+    if (form.telefono && form.telefono.length > 0 && form.telefono.length < 7) {
+      setError("El número de teléfono debe tener al menos 7 dígitos");
       setLoading(false);
       return;
     }
