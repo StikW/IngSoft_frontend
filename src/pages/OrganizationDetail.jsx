@@ -136,6 +136,11 @@ const OrganizationDetail = () => {
                 <h3>Información Básica</h3>
                 <div className="info-items">
                   <div className="info-item">
+                    <label>NIT:</label>
+                    <span>{organization.nit || 'No especificado'}</span>
+                  </div>
+                  
+                  <div className="info-item">
                     <label>Representante Legal:</label>
                     <span>{organization.representante_legal}</span>
                   </div>
@@ -208,6 +213,16 @@ const OrganizationDetail = () => {
         <div className="contact-section">
           <h2>Información de Contacto</h2>
           <div className="contact-card">
+            {organization.nit && (
+              <div className="contact-item">
+                <span className="contact-icon">🏢</span>
+                <div className="contact-info">
+                  <label>NIT</label>
+                  <span>{organization.nit}</span>
+                </div>
+              </div>
+            )}
+            
             <div className="contact-item">
               <span className="contact-icon">👤</span>
               <div className="contact-info">

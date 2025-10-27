@@ -8,6 +8,7 @@ const EditOrganization = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [form, setForm] = useState({
+    nit: "",
     nombre: "",
     representante_legal: "",
     telefono: "",
@@ -34,6 +35,7 @@ const EditOrganization = () => {
       if (result.success) {
         const org = result.data.organization;
         setForm({
+          nit: org.nit || "",
           nombre: org.nombre || "",
           representante_legal: org.representante_legal || "",
           telefono: org.telefono || "",
@@ -86,8 +88,16 @@ const EditOrganization = () => {
     setSaving(true);
 
     // Validación básica
-    if (!form.nombre.trim() || !form.representante_legal.trim()) {
-      setError("El nombre y el representante legal son campos obligatorios");
+    if (!form.nit.trim() || !form.nombre.trim() || !form.representante_legal.trim()) {
+      setError("El NIT, nombre y representante legal son campos obligatorios");
+      setSaving(false);
+      return;
+    }
+
+    // Validar formato del NIT (formato colombiano: 123456789-1)
+    const nitRegex = /^\d{9}-\d{1}$/;
+    if (!nitRegex.test(form.nit)) {
+      setError("El NIT debe tener el formato correcto (ej: 900123456-1)");
       setSaving(false);
       return;
     }
@@ -101,6 +111,7 @@ const EditOrganization = () => {
 
     try {
       const formData = new FormData();
+      formData.append("nit", form.nit);
       formData.append("nombre", form.nombre);
       formData.append("representante_legal", form.representante_legal);
       formData.append("telefono", form.telefono);
@@ -200,6 +211,20 @@ const EditOrganization = () => {
               <div className="form-section">
                 <h3>Información Básica</h3>
                 
+                <div className="form-group">
+                  <label htmlFor="nit">NIT *</label>
+                  <input
+                    type="text"
+                    id="nit"
+                    name="nit"
+                    value={form.nit}
+                    onChange={handleChange}
+                    required
+                    placeholder="Ej: 900123456-1"
+                    maxLength="11"
+                  />
+                </div>
+
                 <div className="form-group">
                   <label htmlFor="nombre">Nombre de la Organización *</label>
                   <input

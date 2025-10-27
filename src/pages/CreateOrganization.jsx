@@ -8,6 +8,7 @@ import "./CreateOrganization.css";
 
 const CreateOrganization = () => {
   const [form, setForm] = useState({
+    nit: "",
     nombre: "",
     representante_legal: "",
     telefono: "",
@@ -51,8 +52,16 @@ const CreateOrganization = () => {
     setLoading(true);
 
     // Validación
-    if (!form.nombre || !form.representante_legal) {
-      setError("Nombre y representante legal son campos obligatorios");
+    if (!form.nit || !form.nombre || !form.representante_legal) {
+      setError("NIT, nombre y representante legal son campos obligatorios");
+      setLoading(false);
+      return;
+    }
+
+    // Validar formato del NIT (formato colombiano: 123456789-1)
+    const nitRegex = /^\d{9}-\d{1}$/;
+    if (!nitRegex.test(form.nit)) {
+      setError("El NIT debe tener el formato correcto (ej: 900123456-1)");
       setLoading(false);
       return;
     }
@@ -73,6 +82,7 @@ const CreateOrganization = () => {
 
     try {
       const formData = new FormData();
+      formData.append("nit", form.nit);
       formData.append("nombre", form.nombre);
       formData.append("representante_legal", form.representante_legal);
       formData.append("telefono", form.telefono);
@@ -117,6 +127,19 @@ const CreateOrganization = () => {
       <form onSubmit={handleSubmit} className="organization-form">
         <div className="form-row">
           <div className="form-group">
+            <label htmlFor="nit">NIT *</label>
+            <input
+              type="text"
+              id="nit"
+              name="nit"
+              value={form.nit}
+              onChange={handleChange}
+              required
+              placeholder="Ej: 900123456-1"
+              maxLength="11"
+            />
+          </div>
+          <div className="form-group">
             <label htmlFor="nombre">Nombre de la Organización *</label>
             <input
               type="text"
@@ -128,6 +151,9 @@ const CreateOrganization = () => {
               placeholder="Ej: Empresa ABC S.A.S"
             />
           </div>
+        </div>
+
+        <div className="form-row">
           <div className="form-group">
             <label htmlFor="representante_legal">Representante Legal *</label>
             <input
@@ -140,9 +166,6 @@ const CreateOrganization = () => {
               placeholder="Nombre completo del representante"
             />
           </div>
-        </div>
-
-        <div className="form-row">
           <div className="form-group">
             <label htmlFor="telefono">Teléfono</label>
             <input
@@ -154,6 +177,9 @@ const CreateOrganization = () => {
               placeholder="Ej: 3001234567"
             />
           </div>
+        </div>
+
+        <div className="form-row">
           <div className="form-group">
             <label htmlFor="ubicacion">Ubicación</label>
             <input
@@ -165,9 +191,6 @@ const CreateOrganization = () => {
               placeholder="Dirección de la organización"
             />
           </div>
-        </div>
-
-        <div className="form-row">
           <div className="form-group">
             <label htmlFor="sector_economico">Sector Económico</label>
             <select
@@ -186,6 +209,9 @@ const CreateOrganization = () => {
               <option value="Otro">Otro</option>
             </select>
           </div>
+        </div>
+
+        <div className="form-row">
           <div className="form-group">
             <label htmlFor="actividad_principal">Actividad Principal</label>
             <input

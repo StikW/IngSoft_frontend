@@ -13,9 +13,11 @@ export const createOrganization = async (organizationData) => {
 };
 
 // HU2.2 - Búsqueda de organización externa
-export const searchOrganizations = async (searchParams) => {
+export const searchOrganizations = async (searchTerm) => {
   try {
-    const response = await api.get("/organizations/search", { params: searchParams });
+    const response = await api.get("/organizations/search", { 
+      params: { search: searchTerm } 
+    });
     return response.data;
   } catch (error) {
     console.error("Error al buscar organizaciones:", error);

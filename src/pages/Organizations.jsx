@@ -52,7 +52,7 @@ const Organizations = () => {
       setLoading(true);
       setError(""); // Limpiar errores
       setSuccess(""); // Limpiar mensajes de éxito
-      const result = await searchOrganizations({ nombre: searchTerm });
+      const result = await searchOrganizations(searchTerm);
       
       if (result.success) {
         setOrganizations(result.data.organizations);
@@ -127,7 +127,7 @@ const Organizations = () => {
         <div className="search-input-group">
           <input
             type="text"
-            placeholder="Buscar por nombre..."
+            placeholder="Buscar por nombre o NIT..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -154,6 +154,7 @@ const Organizations = () => {
               organizations.map((org) => (
                 <div key={org.id} className="organization-card">
                   <h3>{org.nombre}</h3>
+                  {org.nit && <p><strong>NIT:</strong> {org.nit}</p>}
                   <p><strong>Representante:</strong> {org.representante_legal}</p>
                   {org.telefono && <p><strong>Teléfono:</strong> {org.telefono}</p>}
                   {org.ubicacion && <p><strong>Ubicación:</strong> {org.ubicacion}</p>}
