@@ -177,7 +177,7 @@ const OrganizationDetail = () => {
                     <span>
                       {organization.certificado_pdf ? (
                         <a 
-                          href={`/uploads/${organization.certificado_pdf}`} 
+                          href={`http://localhost:3000${organization.certificado_pdf}`} 
                           target="_blank" 
                           rel="noopener noreferrer"
                           className="document-link"

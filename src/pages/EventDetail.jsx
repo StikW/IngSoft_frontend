@@ -340,7 +340,7 @@ const EventDetail = () => {
                         <label>Aval PDF:</label>
                         <span>
                           <a 
-                            href={`/uploads/${event.aval_pdf}`} 
+                            href={`http://localhost:3000${event.aval_pdf}`} 
                             target="_blank" 
                             rel="noopener noreferrer"
                             className="document-link"
@@ -356,7 +356,7 @@ const EventDetail = () => {
                         <label>Acta del Comité:</label>
                         <span>
                           <a 
-                            href={`/uploads/${event.acta_comite_pdf}`} 
+                            href={`http://localhost:3000${event.acta_comite_pdf}`} 
                             target="_blank" 
                             rel="noopener noreferrer"
                             className="document-link"

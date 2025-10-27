@@ -14,8 +14,9 @@ const EditOrganization = () => {
     ubicacion: "",
     sector_economico: "",
     actividad_principal: "",
-    certificado_pdf: ""
+    certificado_pdf: null
   });
+  const [currentPdfFile, setCurrentPdfFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -39,8 +40,9 @@ const EditOrganization = () => {
           ubicacion: org.ubicacion || "",
           sector_economico: org.sector_economico || "",
           actividad_principal: org.actividad_principal || "",
-          certificado_pdf: org.certificado_pdf || ""
+          certificado_pdf: null
         });
+        setCurrentPdfFile(org.certificado_pdf || null);
       } else {
         setError(result.message || "Error al cargar la organización");
       }
@@ -68,14 +70,13 @@ const EditOrganization = () => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      // Por ahora solo guardamos el nombre del archivo
-      // En una implementación real, aquí subirías el archivo al servidor
-      setForm({ ...form, certificado_pdf: file.name });
+      setForm({ ...form, certificado_pdf: file });
     }
   };
 
   const removeCertificate = () => {
-    setForm({ ...form, certificado_pdf: "" });
+    setForm({ ...form, certificado_pdf: null });
+    setCurrentPdfFile(null);
   };
 
   const handleSubmit = async (e) => {
@@ -99,7 +100,19 @@ const EditOrganization = () => {
     }
 
     try {
-      const result = await updateOrganization(id, form);
+      const formData = new FormData();
+      formData.append("nombre", form.nombre);
+      formData.append("representante_legal", form.representante_legal);
+      formData.append("telefono", form.telefono);
+      formData.append("ubicacion", form.ubicacion);
+      formData.append("sector_economico", form.sector_economico);
+      formData.append("actividad_principal", form.actividad_principal);
+      
+      if (form.certificado_pdf) {
+        formData.append("certificado_pdf", form.certificado_pdf);
+      }
+
+      const result = await updateOrganization(id, formData);
       
       if (result.success) {
         setSuccess("✅ Organización actualizada exitosamente");
@@ -297,9 +310,11 @@ const EditOrganization = () => {
                   </label>
                 </div>
                 
-                {form.certificado_pdf && (
+                {(form.certificado_pdf || currentPdfFile) && (
                   <div className="current-file">
-                    <span className="file-name">📄 {form.certificado_pdf}</span>
+                    <span className="file-name">
+                      📄 {form.certificado_pdf ? form.certificado_pdf.name : (currentPdfFile ? currentPdfFile.split('/').pop() : '')}
+                    </span>
                     <button 
                       type="button" 
                       className="btn-remove-file"

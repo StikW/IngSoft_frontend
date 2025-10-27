@@ -99,6 +99,19 @@ const CreateEvent = () => {
       return;
     }
 
+    // Validar que se proporcionen los documentos PDF obligatorios
+    if (!form.aval_pdf) {
+      setError("El aval PDF es obligatorio");
+      setLoading(false);
+      return;
+    }
+
+    if (!form.acta_comite_pdf) {
+      setError("El acta de comité PDF es obligatorio");
+      setLoading(false);
+      return;
+    }
+
     try {
       const formData = new FormData();
       formData.append("titulo", form.titulo);
@@ -278,24 +291,26 @@ const CreateEvent = () => {
 
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="aval_pdf">Aval PDF (Opcional)</label>
+            <label htmlFor="aval_pdf">Aval PDF *</label>
             <input
               type="file"
               id="aval_pdf"
               name="aval_pdf"
               accept=".pdf"
               onChange={handleFileChange}
+              required
             />
             <small>Documento de aval del evento</small>
           </div>
           <div className="form-group">
-            <label htmlFor="acta_comite_pdf">Acta de Comité PDF (Opcional)</label>
+            <label htmlFor="acta_comite_pdf">Acta de Comité PDF *</label>
             <input
               type="file"
               id="acta_comite_pdf"
               name="acta_comite_pdf"
               accept=".pdf"
               onChange={handleFileChange}
+              required
             />
             <small>Acta de aprobación del comité</small>
           </div>

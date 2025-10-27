@@ -64,6 +64,13 @@ const CreateOrganization = () => {
       return;
     }
 
+    // Validar que se proporcione un certificado PDF
+    if (!form.certificado_pdf) {
+      setError("El certificado PDF es obligatorio");
+      setLoading(false);
+      return;
+    }
+
     try {
       const formData = new FormData();
       formData.append("nombre", form.nombre);
@@ -193,7 +200,7 @@ const CreateOrganization = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="certificado_pdf">Certificado PDF (Opcional)</label>
+          <label htmlFor="certificado_pdf">Certificado PDF *</label>
           <input
             type="file"
             id="certificado_pdf"
