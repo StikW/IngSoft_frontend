@@ -158,32 +158,41 @@ const EditEvent = () => {
       return;
     }
 
-    // Validar que se proporcionen los documentos PDF obligatorios
-    if (!form.aval_pdf) {
-      setError("El aval PDF es obligatorio");
-      setSaving(false);
-      return;
-    }
-
-    if (!form.acta_comite_pdf) {
-      setError("El acta de comité PDF es obligatorio");
-      setSaving(false);
-      return;
-    }
+    // PDFs no son obligatorios durante la edición; solo si el usuario adjunta nuevos
 
     try {
-      const eventData = {
-        titulo: form.titulo,
-        descripcion: form.descripcion,
-        tipo: form.tipo,
-        fecha_inicio: form.fecha_inicio,
-        fecha_fin: form.fecha_fin,
-        lugar: form.lugar,
-        unidad_academica_id: form.unidad_academica_id || null
-      };
-
-      console.log('📤 EditEvent: Enviando datos al backend:', eventData);
-      const result = await updateEvent(id, eventData);
+      // Si el usuario adjuntó archivos, usar FormData; si no, enviar JSON
+      let result;
+      if (form.aval_pdf || form.acta_comite_pdf) {
+        const formData = new FormData();
+        formData.append("titulo", form.titulo);
+        formData.append("descripcion", form.descripcion);
+        formData.append("tipo", form.tipo);
+        formData.append("fecha_inicio", form.fecha_inicio);
+        formData.append("fecha_fin", form.fecha_fin);
+        formData.append("lugar", form.lugar);
+        if (form.unidad_academica_id) formData.append("unidad_academica_id", form.unidad_academica_id);
+        if (form.organizaciones_externas_ids && form.organizaciones_externas_ids.length > 0) {
+          formData.append("organizaciones_externas_ids", form.organizaciones_externas_ids.join(','));
+        }
+        if (form.aval_pdf) formData.append("aval_pdf", form.aval_pdf);
+        if (form.acta_comite_pdf) formData.append("acta_comite_pdf", form.acta_comite_pdf);
+        console.log('📤 EditEvent: Enviando FormData al backend');
+        result = await updateEvent(id, formData);
+      } else {
+        const eventData = {
+          titulo: form.titulo,
+          descripcion: form.descripcion,
+          tipo: form.tipo,
+          fecha_inicio: form.fecha_inicio,
+          fecha_fin: form.fecha_fin,
+          lugar: form.lugar,
+          unidad_academica_id: form.unidad_academica_id || null,
+          organizaciones_externas_ids: form.organizaciones_externas_ids
+        };
+        console.log('📤 EditEvent: Enviando JSON al backend:', eventData);
+        result = await updateEvent(id, eventData);
+      }
       console.log('📥 EditEvent: Respuesta del backend:', result);
 
       if (result.success) {
@@ -220,13 +229,15 @@ const EditEvent = () => {
     return false;
   };
 
-  if (!canEditThisEvent()) {
-    console.log('❌ EditEvent: Usuario no tiene permisos para editar este evento');
-    console.log('👤 Usuario:', user);
-    console.log('📝 Form organizador_id:', form.organizador_id);
-    navigate("/events");
-    return null;
-  }
+  // Evitar navegar durante render; hacer la comprobación después de cargar
+  useEffect(() => {
+    if (!loading && !canEditThisEvent()) {
+      console.log('❌ EditEvent: Usuario no tiene permisos para editar este evento');
+      console.log('👤 Usuario:', user);
+      console.log('📝 Form organizador_id:', form.organizador_id);
+      navigate("/events");
+    }
+  }, [loading, form.organizador_id, user, navigate]);
 
   if (loading) {
     return (
@@ -386,7 +397,6 @@ const EditEvent = () => {
               name="aval_pdf"
               accept=".pdf"
               onChange={handleFileChange}
-              required
             />
             <small>Documento de aval del evento</small>
           </div>
@@ -398,7 +408,6 @@ const EditEvent = () => {
               name="acta_comite_pdf"
               accept=".pdf"
               onChange={handleFileChange}
-              required
             />
             <small>Acta de aprobación del comité</small>
           </div>

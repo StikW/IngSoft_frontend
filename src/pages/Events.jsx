@@ -231,7 +231,7 @@ const Events = () => {
                     <Link to={`/events/${event.id}`} className="btn-secondary">
                       Ver Detalles
                     </Link>
-                    {canManageEvents() && (event.estado === 'borrador' || event.estado === 'rechazado') && (
+                    {(canManageEvents() || (isOrganizer() && isEventOrganizer(event))) && (event.estado === 'borrador' || event.estado === 'rechazado') && (
                       <Link to={`/events/${event.id}/edit`} className="btn-outline">
                         Editar
                       </Link>
