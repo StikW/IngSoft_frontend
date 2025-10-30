@@ -28,11 +28,11 @@ const Organizations = () => {
       setLoading(true);
       setError(""); // Limpiar errores
       setSuccess(""); // Limpiar mensajes de éxito
-      const result = await getAllOrganizations(currentPage, 10);
+      const result = await getAllOrganizations();
       
       if (result.success) {
         setOrganizations(result.data.organizations);
-        setPagination(result.data.pagination);
+        setPagination({ total: result.data.organizations.length, pages: 1 });
       }
     } catch (err) {
       setError("Error al cargar las organizaciones");

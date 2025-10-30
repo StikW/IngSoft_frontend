@@ -16,8 +16,8 @@ const Inicio = () => {
   const loadEvents = async () => {
     try {
       setLoading(true);
-      // Cargar solo eventos aprobados
-      const result = await getEventsByStatus('aprobado', 1, 20);
+      // Cargar solo eventos aprobados (sin paginación)
+      const result = await getEventsByStatus('aprobado');
       
       if (result.success) {
         setEvents(result.data.events);

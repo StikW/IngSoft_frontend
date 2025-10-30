@@ -47,12 +47,10 @@ export const updateOrganization = async (id, organizationData) => {
   }
 };
 
-// Obtener todas las organizaciones con paginación
-export const getAllOrganizations = async (page = 1, limit = 10) => {
+// Obtener todas las organizaciones (sin paginación)
+export const getAllOrganizations = async () => {
   try {
-    const response = await api.get("/organizations", {
-      params: { page, limit }
-    });
+    const response = await api.get("/organizations");
     return response.data;
   } catch (error) {
     console.error("Error al obtener organizaciones:", error);

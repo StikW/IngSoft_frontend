@@ -66,13 +66,13 @@ const MyEvents = () => {
       if (searchTerm) filters.titulo = searchTerm;
       
       console.log('🔍 Cargando mis eventos con filtros:', filters);
-      const result = await getMyEvents(filters, currentPage, 10);
+      const result = await getMyEvents(filters);
       
       console.log('📦 Resultado recibido:', result);
       
       if (result.success) {
         setEvents(result.data.events || []);
-        setPagination(result.data.pagination || {});
+        setPagination({ total: (result.data.events || []).length, pages: 1 });
         console.log('✅ Eventos cargados:', result.data.events?.length || 0);
       } else {
         setError(result.message || "Error al cargar tus eventos");

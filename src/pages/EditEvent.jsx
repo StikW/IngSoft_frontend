@@ -90,7 +90,7 @@ const EditEvent = () => {
   const loadOrganizations = async () => {
     try {
       setLoadingOrgs(true);
-      const result = await getAllOrganizations(1, 100);
+      const result = await getAllOrganizations();
       if (result.success) {
         setOrganizations(result.data.organizations);
       }

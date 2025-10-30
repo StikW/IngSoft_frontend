@@ -60,11 +60,11 @@ const Events = () => {
   const loadEvents = async () => {
     try {
       setLoading(true);
-      const result = await getEventsByStatus(filter || null, currentPage, 10);
+      const result = await getEventsByStatus(filter || null);
       
       if (result.success) {
         setEvents(result.data.events);
-        setPagination(result.data.pagination);
+        setPagination({ total: result.data.events.length, pages: 1 });
       }
     } catch (err) {
       setError("Error al cargar los eventos");

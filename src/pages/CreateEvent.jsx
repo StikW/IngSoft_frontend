@@ -35,7 +35,7 @@ const CreateEvent = () => {
   const loadOrganizations = async () => {
     try {
       setLoadingOrgs(true);
-      const result = await getAllOrganizations(1, 100); // Cargar todas las organizaciones
+      const result = await getAllOrganizations(); // Cargar todas las organizaciones
       if (result.success) {
         setOrganizations(result.data.organizations);
       }

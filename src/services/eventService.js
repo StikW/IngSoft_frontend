@@ -67,10 +67,10 @@ export const getEventById = async (id) => {
   }
 };
 
-// Obtener eventos por estado con paginación
-export const getEventsByStatus = async (estado = null, page = 1, limit = 10) => {
+// Obtener eventos por estado (sin paginación)
+export const getEventsByStatus = async (estado = null) => {
   try {
-    const params = { page, limit };
+    const params = {};
     if (estado) params.estado = estado;
     
     const response = await api.get("/events", { params });
@@ -81,10 +81,10 @@ export const getEventsByStatus = async (estado = null, page = 1, limit = 10) => 
   }
 };
 
-// HU1.4 - Obtener eventos del usuario organizador (Mis eventos)
-export const getMyEvents = async (filters = {}, page = 1, limit = 10) => {
+// HU1.4 - Obtener eventos del usuario organizador (Mis eventos) sin paginación
+export const getMyEvents = async (filters = {}) => {
   try {
-    const params = { page, limit, ...filters };
+    const params = { ...filters };
     const response = await api.get("/events/my-events", { params });
     return response.data;
   } catch (error) {
