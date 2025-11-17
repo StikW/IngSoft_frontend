@@ -11,6 +11,7 @@ const EditOrganization = () => {
     nit: "",
     nombre: "",
     representante_legal: "",
+    representante_asiste: false,
     telefono: "",
     ubicacion: "",
     sector_economico: "",
@@ -38,6 +39,7 @@ const EditOrganization = () => {
           nit: org.nit || "",
           nombre: org.nombre || "",
           representante_legal: org.representante_legal || "",
+          representante_asiste: org.representante_asiste || false,
           telefono: org.telefono || "",
           ubicacion: org.ubicacion || "",
           sector_economico: org.sector_economico || "",
@@ -57,13 +59,15 @@ const EditOrganization = () => {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
     
     // Validación especial para teléfono - solo números
     if (name === 'telefono') {
       // Remover cualquier carácter que no sea número
       const numericValue = value.replace(/[^0-9]/g, '');
       setForm({ ...form, [name]: numericValue });
+    } else if (type === 'checkbox') {
+      setForm({ ...form, [name]: checked });
     } else {
       setForm({ ...form, [name]: value });
     }
@@ -114,6 +118,7 @@ const EditOrganization = () => {
       formData.append("nit", form.nit);
       formData.append("nombre", form.nombre);
       formData.append("representante_legal", form.representante_legal);
+      formData.append("representante_asiste", form.representante_asiste);
       formData.append("telefono", form.telefono);
       formData.append("ubicacion", form.ubicacion);
       formData.append("sector_economico", form.sector_economico);
@@ -249,6 +254,19 @@ const EditOrganization = () => {
                     required
                     placeholder="Ej: Juan Pérez"
                   />
+                </div>
+
+                <div className="form-group">
+            <label htmlFor="representante_asiste" style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <input
+                type="checkbox"
+                id="representante_asiste"
+                name="representante_asiste"
+                checked={form.representante_asiste}
+                onChange={handleChange}
+              />
+              <span>El representante legal asistirá al evento</span>
+            </label>
                 </div>
 
                 <div className="form-group">

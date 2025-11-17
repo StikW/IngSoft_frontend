@@ -1,8 +1,9 @@
 // src/pages/CreateEvent.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { createEvent } from "../services/eventService";
+import { createEvent, getAllAcademicUnits } from "../services/eventService";
 import { getAllOrganizations } from "../services/organizationService";
+import { getAllLugares } from "../services/lugarService";
 import { getStoredUser } from "../services/authService";
 import MainNavbar from "../components/MainNavbar";
 import "./CreateEvent.css";
@@ -14,22 +15,28 @@ const CreateEvent = () => {
     tipo: "academico",
     fecha_inicio: "",
     fecha_fin: "",
-    lugar: "",
+    lugar_id: "",
+    capacidad_esperada: "",
     unidad_academica_id: "",
     organizaciones_externas_ids: [],
-    aval_pdf: null,
     acta_comite_pdf: null
   });
 
   const [organizations, setOrganizations] = useState([]);
+  const [academicUnits, setAcademicUnits] = useState([]);
+  const [lugares, setLugares] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingOrgs, setLoadingOrgs] = useState(true);
+  const [loadingUnits, setLoadingUnits] = useState(true);
+  const [loadingLugares, setLoadingLugares] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const user = getStoredUser();
 
   useEffect(() => {
     loadOrganizations();
+    loadAcademicUnits();
+    loadLugares();
   }, []);
 
   const loadOrganizations = async () => {
@@ -43,6 +50,34 @@ const CreateEvent = () => {
       console.error("Error al cargar organizaciones:", err);
     } finally {
       setLoadingOrgs(false);
+    }
+  };
+
+  const loadAcademicUnits = async () => {
+    try {
+      setLoadingUnits(true);
+      const result = await getAllAcademicUnits();
+      if (result.success) {
+        setAcademicUnits(result.data.units || []);
+      }
+    } catch (err) {
+      console.error("Error al cargar unidades académicas:", err);
+    } finally {
+      setLoadingUnits(false);
+    }
+  };
+
+  const loadLugares = async () => {
+    try {
+      setLoadingLugares(true);
+      const result = await getAllLugares();
+      if (result.success) {
+        setLugares(result.data.lugares || []);
+      }
+    } catch (err) {
+      console.error("Error al cargar lugares:", err);
+    } finally {
+      setLoadingLugares(false);
     }
   };
 
@@ -79,8 +114,24 @@ const CreateEvent = () => {
     setLoading(true);
 
     // Validación
-    if (!form.titulo || !form.descripcion || !form.fecha_inicio || !form.fecha_fin || !form.lugar) {
-      setError("Los campos título, descripción, fechas y lugar son obligatorios");
+    if (!form.titulo || !form.descripcion || !form.fecha_inicio || !form.fecha_fin || !form.lugar_id || !form.capacidad_esperada || !form.unidad_academica_id) {
+      setError("Los campos título, descripción, fechas, lugar, capacidad esperada y unidad académica son obligatorios");
+      setLoading(false);
+      return;
+    }
+
+    // Validar capacidad esperada
+    const capacidad = parseInt(form.capacidad_esperada);
+    if (isNaN(capacidad) || capacidad <= 0) {
+      setError("La capacidad esperada debe ser un número mayor a 0");
+      setLoading(false);
+      return;
+    }
+
+    // Validar capacidad vs capacidad máxima del lugar
+    const lugarSeleccionado = lugares.find(l => l.id === parseInt(form.lugar_id));
+    if (lugarSeleccionado && capacidad > lugarSeleccionado.capacidad_max) {
+      setError(`La capacidad esperada (${capacidad}) no puede superar la capacidad máxima del lugar (${lugarSeleccionado.capacidad_max})`);
       setLoading(false);
       return;
     }
@@ -99,13 +150,7 @@ const CreateEvent = () => {
       return;
     }
 
-    // Validar que se proporcionen los documentos PDF obligatorios
-    if (!form.aval_pdf) {
-      setError("El aval PDF es obligatorio");
-      setLoading(false);
-      return;
-    }
-
+    // Validar que se proporcione el acta de comité PDF obligatorio
     if (!form.acta_comite_pdf) {
       setError("El acta de comité PDF es obligatorio");
       setLoading(false);
@@ -119,17 +164,12 @@ const CreateEvent = () => {
       formData.append("tipo", form.tipo);
       formData.append("fecha_inicio", form.fecha_inicio);
       formData.append("fecha_fin", form.fecha_fin);
-      formData.append("lugar", form.lugar);
-      
-      if (form.unidad_academica_id) {
-        formData.append("unidad_academica_id", form.unidad_academica_id);
-      }
+      formData.append("lugar_id", form.lugar_id);
+      formData.append("capacidad_esperada", form.capacidad_esperada);
+      formData.append("unidad_academica_id", form.unidad_academica_id);
       if (form.organizaciones_externas_ids.length > 0) {
         // Enviar como string separado por comas para FormData
         formData.append("organizaciones_externas_ids", form.organizaciones_externas_ids.join(','));
-      }
-      if (form.aval_pdf) {
-        formData.append("aval_pdf", form.aval_pdf);
       }
       if (form.acta_comite_pdf) {
         formData.append("acta_comite_pdf", form.acta_comite_pdf);
@@ -235,17 +275,65 @@ const CreateEvent = () => {
 
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="lugar">Lugar *</label>
-            <input
-              type="text"
-              id="lugar"
-              name="lugar"
-              value={form.lugar}
+            <label htmlFor="unidad_academica_id">Unidad Académica *</label>
+            <select
+              id="unidad_academica_id"
+              name="unidad_academica_id"
+              value={form.unidad_academica_id}
               onChange={handleChange}
               required
-              placeholder="Ej: Auditorio Principal, Universidad"
-            />
+              disabled={loadingUnits}
+            >
+              <option value="">Seleccionar unidad académica</option>
+              {academicUnits.map((unit) => (
+                <option key={unit.id} value={unit.id}>
+                  {unit.nombre}
+                </option>
+              ))}
+            </select>
           </div>
+          <div className="form-group">
+            <label htmlFor="lugar_id">Lugar *</label>
+            <select
+              id="lugar_id"
+              name="lugar_id"
+              value={form.lugar_id}
+              onChange={handleChange}
+              required
+              disabled={loadingLugares}
+            >
+              <option value="">Seleccionar lugar</option>
+              {lugares.map((lugar) => (
+                <option key={lugar.id} value={lugar.id}>
+                  {lugar.nombre} (Capacidad máxima: {lugar.capacidad_max})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-group">
+            <label htmlFor="capacidad_esperada">Capacidad Esperada *</label>
+            <input
+              type="number"
+              id="capacidad_esperada"
+              name="capacidad_esperada"
+              value={form.capacidad_esperada}
+              onChange={handleChange}
+              required
+              min="1"
+              placeholder="Ej: 100"
+            />
+            {form.lugar_id && lugares.find(l => l.id === parseInt(form.lugar_id)) && (
+              <small style={{color: '#666', fontSize: '12px', marginTop: '4px'}}>
+                Capacidad máxima del lugar: {lugares.find(l => l.id === parseInt(form.lugar_id)).capacidad_max}
+              </small>
+            )}
+          </div>
+        </div>
+
+        <div className="form-row">
           <div className="form-group">
             <label htmlFor="organizaciones_externas_ids">Organizaciones Externas *</label>
             <select
@@ -290,18 +378,6 @@ const CreateEvent = () => {
         </div>
 
         <div className="form-row">
-          <div className="form-group">
-            <label htmlFor="aval_pdf">Aval PDF *</label>
-            <input
-              type="file"
-              id="aval_pdf"
-              name="aval_pdf"
-              accept=".pdf"
-              onChange={handleFileChange}
-              required
-            />
-            <small>Documento de aval del evento</small>
-          </div>
           <div className="form-group">
             <label htmlFor="acta_comite_pdf">Acta de Comité PDF *</label>
             <input
