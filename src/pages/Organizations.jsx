@@ -66,8 +66,19 @@ const Organizations = () => {
     }
   };
 
+  // Verificar si el usuario es organizador (estudiante o docente) - solo ellos pueden crear/editar organizaciones
+  const isOrganizer = () => {
+    return user && (user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente');
+  };
+
+  // Verificar si el usuario puede gestionar organizaciones (secretario o administrador) - solo para ver
   const canManageOrganizations = () => {
-    return user && ['secretario', 'administrador'].includes(user.rol);
+    return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
+  };
+
+  // Verificar si el usuario es el creador de una organización específica
+  const isOrganizationCreator = (organization) => {
+    return organization && user && organization.creador_id === user.id;
   };
 
   // Funciones para manejar la eliminación
@@ -116,7 +127,7 @@ const Organizations = () => {
       <div className="organizations-content content-with-navbar">
         <div className="organizations-header">
         <h1>Organizaciones Externas</h1>
-        {canManageOrganizations() && (
+        {isOrganizer() && (
           <Link to="/organizations/create" className="btn-primary">
             Crear Organización
           </Link>
@@ -165,12 +176,12 @@ const Organizations = () => {
                     <Link to={`/organizations/${org.id}`} className="btn-secondary">
                       Ver Detalles
                     </Link>
-                    {canManageOrganizations() && (
+                    {isOrganizer() && isOrganizationCreator(org) && (
                       <Link to={`/organizations/${org.id}/edit`} className="btn-outline">
                         Editar
                       </Link>
                     )}
-                    {canManageOrganizations() && (
+                    {isOrganizer() && isOrganizationCreator(org) && (
                       <button 
                         onClick={() => handleDeleteClick(org)}
                         className="btn-delete"

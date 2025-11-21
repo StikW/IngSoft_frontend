@@ -53,6 +53,10 @@ const SubmitEvent = () => {
 
       if (result.success) {
         setSuccess(true);
+        // Refrescar notificaciones en el navbar si existe la función
+        if (window.refreshNotifications) {
+          window.refreshNotifications();
+        }
         // Redirigir después de 2 segundos
         setTimeout(() => {
           navigate(`/events/${id}`);

@@ -18,40 +18,22 @@ const Events = () => {
   const [deleting, setDeleting] = useState(false);
   const user = getStoredUser();
 
-  // Verificar si el usuario puede gestionar eventos (secretario o administrador)
-  const canManageEvents = () => {
-    return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
-  };
-
-  // Verificar si el usuario es organizador (estudiante o docente)
+  // Verificar si el usuario es organizador (estudiante o docente) - solo ellos pueden crear/editar eventos
   const isOrganizer = () => {
     return user && (user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente');
   };
 
-  // Verificar si el usuario es el organizador de un evento específico
-  const isEventOrganizer = (event) => {
-    return event && user && event.organizador_id === user.id;
+  // Verificar si el usuario puede gestionar eventos (secretario o administrador) - solo para aprobar/rechazar
+  const canManageEvents = () => {
+    return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
   };
 
-  // Verificar si el usuario puede eliminar un evento específico
-  const canDeleteEvent = (event) => {
-    // Solo se pueden eliminar eventos en estado 'borrador'
-    if (event.estado !== 'borrador') {
-      return false;
-    }
-    
-    // Secretarios y administradores pueden eliminar cualquier evento en borrador
-    if (canManageEvents()) {
-      return true;
-    }
-    
-    // Organizadores pueden eliminar solo sus propios eventos en borrador
-    if (isOrganizer() && isEventOrganizer(event)) {
-      return true;
-    }
-    
-    return false;
+  // Verificar si el usuario es el creador del evento
+  const isEventCreator = (event) => {
+    return event && user && event.creador_id === user.id;
   };
+
+  // Nota: La función canDeleteEvent ya no es necesaria, se maneja directamente en el render
 
   useEffect(() => {
     loadEvents();
@@ -140,7 +122,7 @@ const Events = () => {
       <div className="events-content content-with-navbar">
         <div className="events-header">
         <h1>Eventos</h1>
-        {canManageEvents() && (
+        {isOrganizer() && (
           <Link to="/events/create" className="btn-primary">
             Crear Evento
           </Link>
@@ -231,17 +213,17 @@ const Events = () => {
                     <Link to={`/events/${event.id}`} className="btn-secondary">
                       Ver Detalles
                     </Link>
-                    {(canManageEvents() || (isOrganizer() && isEventOrganizer(event))) && (event.estado === 'borrador' || event.estado === 'rechazado') && (
-                      <Link to={`/events/${event.id}/edit`} className="btn-outline">
-                        Editar
-                      </Link>
+                    {isOrganizer() && isEventCreator(event) && (event.estado === 'borrador' || event.estado === 'rechazado') && (
+                      <>
+                        <Link to={`/events/${event.id}/edit`} className="btn-outline">
+                          Editar
+                        </Link>
+                        <Link to={`/events/${event.id}/submit`} className="btn-primary">
+                          Enviar a Validación
+                        </Link>
+                      </>
                     )}
-                    {isOrganizer() && isEventOrganizer(event) && (event.estado === 'borrador' || event.estado === 'rechazado') && (
-                      <Link to={`/events/${event.id}/submit`} className="btn-primary">
-                        Enviar a Validación
-                      </Link>
-                    )}
-                    {canDeleteEvent(event) && (
+                    {isOrganizer() && isEventCreator(event) && event.estado === 'borrador' && (
                       <button 
                         onClick={() => handleDeleteClick(event)}
                         className="btn-delete"

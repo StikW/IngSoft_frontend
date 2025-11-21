@@ -1,12 +1,16 @@
 import api from './authService';
 
 // Obtener notificaciones del usuario autenticado
-export const getNotifications = async () => {
+export const getNotifications = async (showAll = false) => {
   try {
-    const response = await api.get('/notifications');
+    console.log('📤 Llamando a GET /notifications, showAll:', showAll);
+    const response = await api.get('/notifications', { params: { showAll: showAll ? 'true' : 'false' } });
+    console.log('📥 Respuesta de notificaciones:', response.data);
     return response.data;
   } catch (error) {
-    console.error("Error al obtener notificaciones:", error);
+    console.error("❌ Error al obtener notificaciones:", error);
+    console.error("Status:", error.response?.status);
+    console.error("Data:", error.response?.data);
     throw error.response?.data || { message: "Error al conectar con el servidor" };
   }
 };
@@ -14,10 +18,14 @@ export const getNotifications = async () => {
 // Obtener contador de notificaciones no leídas
 export const getUnreadCount = async () => {
   try {
+    console.log('📤 Llamando a GET /notifications/unread-count');
     const response = await api.get('/notifications/unread-count');
+    console.log('📥 Respuesta del contador:', response.data);
     return response.data;
   } catch (error) {
-    console.error("Error al obtener contador de notificaciones:", error);
+    console.error("❌ Error al obtener contador de notificaciones:", error);
+    console.error("Status:", error.response?.status);
+    console.error("Data:", error.response?.data);
     throw error.response?.data || { message: "Error al conectar con el servidor" };
   }
 };

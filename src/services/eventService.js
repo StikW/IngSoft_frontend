@@ -96,10 +96,25 @@ export const getMyEvents = async (filters = {}) => {
 // Obtener todas las unidades académicas
 export const getAllAcademicUnits = async () => {
   try {
+    console.log("📤 Llamando a GET /events/academic-units");
     const response = await api.get("/events/academic-units");
+    console.log("📥 Respuesta de unidades académicas:", response.data);
     return response.data;
   } catch (error) {
-    console.error("Error al obtener unidades académicas:", error);
+    console.error("❌ Error al obtener unidades académicas:", error);
+    console.error("Status:", error.response?.status);
+    console.error("Data:", error.response?.data);
+    throw error.response?.data || { message: "Error al conectar con el servidor" };
+  }
+};
+
+// Obtener usuarios por rol (para seleccionar responsables)
+export const getUsersByRole = async (rolId) => {
+  try {
+    const response = await api.get("/events/users-by-role", { params: { rol_id: rolId } });
+    return response.data;
+  } catch (error) {
+    console.error("Error al obtener usuarios por rol:", error);
     throw error.response?.data || { message: "Error al conectar con el servidor" };
   }
 };

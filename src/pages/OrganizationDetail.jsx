@@ -13,9 +13,14 @@ const OrganizationDetail = () => {
   const [error, setError] = useState("");
   const user = getStoredUser();
 
-  // Verificar si el usuario puede gestionar organizaciones (secretario o administrador)
-  const canManageOrganizations = () => {
-    return user && (user.rol_id === 3 || user.rol_id === 4 || user.rol === 'secretario' || user.rol === 'administrador');
+  // Verificar si el usuario es organizador (estudiante o docente) - solo ellos pueden editar organizaciones
+  const isOrganizer = () => {
+    return user && (user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente');
+  };
+
+  // Verificar si el usuario es el creador de la organización
+  const isOrganizationCreator = () => {
+    return organization && user && organization.creador_id === user.id;
   };
 
   useEffect(() => {
@@ -198,8 +203,8 @@ const OrganizationDetail = () => {
               </div>
             </div>
             
-            {/* Botón de editar integrado en el contenido */}
-            {canManageOrganizations() && (
+            {/* Botón de editar integrado en el contenido - solo para el creador que sea organizador */}
+            {isOrganizer() && isOrganizationCreator() && (
               <div className="info-edit-button">
                 <Link to={`/organizations/${id}/edit`} className="btn-edit">
                   ✏️ Editar Organización

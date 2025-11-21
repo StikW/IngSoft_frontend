@@ -26,9 +26,9 @@ const EventDetail = () => {
     return user && (user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente');
   };
 
-  // Verificar si el usuario es el organizador del evento
-  const isEventOrganizer = () => {
-    return event && user && event.organizador_id === user.id;
+  // Verificar si el usuario es el creador del evento
+  const isEventCreator = () => {
+    return event && user && event.creador_id === user.id;
   };
 
   useEffect(() => {
@@ -390,7 +390,7 @@ const EventDetail = () => {
                   ✏️ Editar Evento
                 </Link>
               )}
-              {isOrganizer() && isEventOrganizer() && (event.estado === 'borrador' || event.estado === 'rechazado') && (
+              {isOrganizer() && isEventCreator() && (event.estado === 'borrador' || event.estado === 'rechazado') && (
                 <Link to={`/events/${id}/submit`} className="btn-submit">
                   📤 Enviar a Validación
                 </Link>

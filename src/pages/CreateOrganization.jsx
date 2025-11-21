@@ -1,5 +1,5 @@
 // src/pages/CreateOrganization.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { createOrganization } from "../services/organizationService";
 import { getStoredUser } from "../services/authService";
@@ -12,6 +12,8 @@ const CreateOrganization = () => {
     nombre: "",
     representante_legal: "",
     representante_asiste: false,
+    representante_alterno_nombre: "",
+    representante_alterno_contacto: "",
     telefono: "",
     ubicacion: "",
     sector_economico: "",
@@ -24,9 +26,22 @@ const CreateOrganization = () => {
   const navigate = useNavigate();
   const user = getStoredUser();
 
-  // Verificar permisos
-  if (!user || !['secretario', 'administrador'].includes(user.rol)) {
-    navigate("/organizations");
+  // Verificar permisos - solo organizadores (estudiantes y docentes) pueden crear organizaciones
+  useEffect(() => {
+    if (!user) {
+      navigate("/organizations");
+      return;
+    }
+    
+    const isOrganizer = user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente';
+    
+    if (!isOrganizer) {
+      navigate("/organizations");
+    }
+  }, [user, navigate]);
+  
+  // Si no es organizador, no renderizar el componente
+  if (!user || !(user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente')) {
     return null;
   }
 
@@ -42,6 +57,16 @@ const CreateOrganization = () => {
       setForm({ ...form, [name]: checked });
     } else {
       setForm({ ...form, [name]: value });
+    }
+    
+    // Si se desmarca "representante_asiste", limpiar campos alternos si estaban llenos
+    // (opcional, para mejor UX)
+    if (name === 'representante_asiste' && checked) {
+      setForm(prev => ({ 
+        ...prev, 
+        representante_alterno_nombre: "",
+        representante_alterno_contacto: ""
+      }));
     }
   };
 
@@ -83,20 +108,61 @@ const CreateOrganization = () => {
       return;
     }
 
+    // Validar representante alterno si el representante no asiste
+    if (!form.representante_asiste) {
+      if (!form.representante_alterno_nombre || form.representante_alterno_nombre.trim() === '') {
+        setError("Si el representante legal no asiste, debe proporcionar el nombre del representante alterno");
+        setLoading(false);
+        return;
+      }
+      if (!form.representante_alterno_contacto || form.representante_alterno_contacto.trim() === '') {
+        setError("Si el representante legal no asiste, debe proporcionar el contacto del representante alterno");
+        setLoading(false);
+        return;
+      }
+    }
+
     try {
       const formData = new FormData();
       formData.append("nit", form.nit);
       formData.append("nombre", form.nombre);
       formData.append("representante_legal", form.representante_legal);
-      formData.append("representante_asiste", form.representante_asiste);
-      formData.append("telefono", form.telefono);
-      formData.append("ubicacion", form.ubicacion);
-      formData.append("sector_economico", form.sector_economico);
-      formData.append("actividad_principal", form.actividad_principal);
+      formData.append("representante_asiste", form.representante_asiste ? "true" : "false");
+      
+      // Agregar campos de representante alterno solo si el representante no asiste
+      if (!form.representante_asiste) {
+        const nombreAlterno = form.representante_alterno_nombre ? form.representante_alterno_nombre.trim() : '';
+        const contactoAlterno = form.representante_alterno_contacto ? form.representante_alterno_contacto.trim() : '';
+        
+        console.log('📤 Enviando datos de representante alterno:', {
+          representante_asiste: form.representante_asiste,
+          nombreAlterno,
+          contactoAlterno
+        });
+        
+        formData.append("representante_alterno_nombre", nombreAlterno);
+        formData.append("representante_alterno_contacto", contactoAlterno);
+      } else {
+        // Si asiste, enviar valores vacíos para que el backend los ignore
+        formData.append("representante_alterno_nombre", "");
+        formData.append("representante_alterno_contacto", "");
+      }
+      
+      formData.append("telefono", form.telefono || "");
+      formData.append("ubicacion", form.ubicacion || "");
+      formData.append("sector_economico", form.sector_economico || "");
+      formData.append("actividad_principal", form.actividad_principal || "");
       
       if (form.certificado_pdf) {
         formData.append("certificado_pdf", form.certificado_pdf);
       }
+
+      // Debug: mostrar todos los valores del FormData
+      console.log('📤 FormData completo:', {
+        representante_asiste: form.representante_asiste,
+        representante_alterno_nombre: !form.representante_asiste ? form.representante_alterno_nombre : '',
+        representante_alterno_contacto: !form.representante_asiste ? form.representante_alterno_contacto : ''
+      });
 
       const result = await createOrganization(formData);
 
@@ -108,7 +174,12 @@ const CreateOrganization = () => {
       }
     } catch (err) {
       console.error("Error al crear organización:", err);
-      setError(err.message || "Error en el servidor");
+      // El error puede venir en diferentes formatos
+      const errorMessage = err.response?.data?.message || 
+                          err.message || 
+                          err.error?.message || 
+                          "Error en el servidor";
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -183,6 +254,35 @@ const CreateOrganization = () => {
             </label>
           </div>
         </div>
+
+        {!form.representante_asiste && (
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="representante_alterno_nombre">Nombre del Representante Alterno *</label>
+              <input
+                type="text"
+                id="representante_alterno_nombre"
+                name="representante_alterno_nombre"
+                value={form.representante_alterno_nombre}
+                onChange={handleChange}
+                required={!form.representante_asiste}
+                placeholder="Nombre completo del representante alterno"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="representante_alterno_contacto">Contacto del Representante Alterno *</label>
+              <input
+                type="text"
+                id="representante_alterno_contacto"
+                name="representante_alterno_contacto"
+                value={form.representante_alterno_contacto}
+                onChange={handleChange}
+                required={!form.representante_asiste}
+                placeholder="Teléfono o email del representante alterno"
+              />
+            </div>
+          </div>
+        )}
 
         <div className="form-row">
           <div className="form-group">

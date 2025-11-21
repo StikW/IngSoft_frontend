@@ -50,10 +50,14 @@ export const updateOrganization = async (id, organizationData) => {
 // Obtener todas las organizaciones (sin paginación)
 export const getAllOrganizations = async () => {
   try {
+    console.log("📤 Llamando a GET /organizations");
     const response = await api.get("/organizations");
+    console.log("📥 Respuesta de organizaciones:", response.data);
     return response.data;
   } catch (error) {
-    console.error("Error al obtener organizaciones:", error);
+    console.error("❌ Error al obtener organizaciones:", error);
+    console.error("Status:", error.response?.status);
+    console.error("Data:", error.response?.data);
     throw error.response?.data || { message: "Error al conectar con el servidor" };
   }
 };

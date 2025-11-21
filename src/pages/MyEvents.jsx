@@ -28,30 +28,12 @@ const MyEvents = () => {
     return user && (user.rol_id === 1 || user.rol_id === 2 || user.rol === 'estudiante' || user.rol === 'docente');
   };
 
-  // Verificar si el usuario es el organizador de un evento específico
-  const isEventOrganizer = (event) => {
-    return event && user && event.organizador_id === user.id;
+  // Verificar si el usuario es el creador del evento
+  const isEventCreator = (event) => {
+    return event && user && event.creador_id === user.id;
   };
 
-  // Verificar si el usuario puede eliminar un evento específico
-  const canDeleteEvent = (event) => {
-    // Solo se pueden eliminar eventos en estado 'borrador'
-    if (event.estado !== 'borrador') {
-      return false;
-    }
-    
-    // Secretarios y administradores pueden eliminar cualquier evento en borrador
-    if (canManageEvents()) {
-      return true;
-    }
-    
-    // Organizadores pueden eliminar solo sus propios eventos en borrador
-    if (isOrganizer() && isEventOrganizer(event)) {
-      return true;
-    }
-    
-    return false;
-  };
+  // Nota: Solo los organizadores pueden editar/eliminar sus propios eventos
 
   useEffect(() => {
     loadMyEvents();
@@ -137,7 +119,7 @@ const MyEvents = () => {
       
       if (result.success) {
         // Recargar la lista de eventos
-        await loadEvents();
+        await loadMyEvents();
         setDeleteModal({ isOpen: false, event: null });
         // Mostrar mensaje de éxito (opcional)
         console.log('Evento eliminado exitosamente');
@@ -161,9 +143,11 @@ const MyEvents = () => {
       <div className="my-events-content content-with-navbar">
         <div className="my-events-header">
           <h1>Mis Eventos</h1>
-          <Link to="/events/create" className="btn-primary">
-            Crear Evento
-          </Link>
+          {isOrganizer() && (
+            <Link to="/events/create" className="btn-primary">
+              Crear Evento
+            </Link>
+          )}
         </div>
 
         {/* Barra de búsqueda */}
@@ -234,9 +218,11 @@ const MyEvents = () => {
                 <div className="no-events-icon">📅</div>
                 <h2>No has creado eventos aún</h2>
                 <p>Crea tu primer evento para comenzar a gestionar tus actividades universitarias.</p>
-                <Link to="/events/create" className="btn-primary">
-                  Crear Mi Primer Evento
-                </Link>
+                {isOrganizer() && (
+                  <Link to="/events/create" className="btn-primary">
+                    Crear Mi Primer Evento
+                  </Link>
+                )}
               </div>
             ) : (
               <>
@@ -272,17 +258,17 @@ const MyEvents = () => {
                         <Link to={`/events/${event.id}`} className="btn-secondary">
                           Ver Detalles
                         </Link>
-                        {(event.estado === 'borrador' || event.estado === 'rechazado') && (
-                          <Link to={`/events/${event.id}/edit`} className="btn-outline">
-                            Editar
-                          </Link>
+                        {isOrganizer() && isEventCreator(event) && (event.estado === 'borrador' || event.estado === 'rechazado') && (
+                          <>
+                            <Link to={`/events/${event.id}/edit`} className="btn-outline">
+                              Editar
+                            </Link>
+                            <Link to={`/events/${event.id}/submit`} className="btn-primary">
+                              Enviar a Validación
+                            </Link>
+                          </>
                         )}
-                        {isOrganizer() && isEventOrganizer(event) && (event.estado === 'borrador' || event.estado === 'rechazado') && (
-                          <Link to={`/events/${event.id}/submit`} className="btn-primary">
-                            Enviar a Validación
-                          </Link>
-                        )}
-                        {canDeleteEvent(event) && (
+                        {isOrganizer() && isEventCreator(event) && event.estado === 'borrador' && (
                           <button 
                             onClick={() => handleDeleteClick(event)}
                             className="btn-delete"

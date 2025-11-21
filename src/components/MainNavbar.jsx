@@ -22,16 +22,25 @@ const MainNavbar = () => {
 
   // Cargar contador de notificaciones no leídas
   const loadUnreadCount = async () => {
-    if (!canReceiveNotifications()) return;
+    if (!canReceiveNotifications()) {
+      console.log('⚠️ Usuario no puede recibir notificaciones');
+      return;
+    }
     
     try {
+      console.log('🔄 Cargando contador de notificaciones...');
       const result = await getUnreadCount();
+      console.log('📦 Resultado del contador:', result);
       if (result.success) {
-        console.log('🔔 Contador de notificaciones no leídas:', result.data.unreadCount);
-        setUnreadCount(result.data.unreadCount);
+        const count = result.data?.unreadCount || 0;
+        console.log('🔔 Contador de notificaciones no leídas:', count);
+        setUnreadCount(count);
+      } else {
+        console.error('❌ Error en respuesta del contador:', result);
       }
     } catch (error) {
-      console.error('Error cargando contador de notificaciones:', error);
+      console.error('❌ Error cargando contador de notificaciones:', error);
+      console.error('Detalles:', error.response?.data || error.message);
     }
   };
 
@@ -41,14 +50,26 @@ const MainNavbar = () => {
     
     try {
       setLoadingNotifications(true);
-      const result = await getNotifications();
-      if (result.success) {
-        const unreadNotifications = result.data.notifications.filter(n => !n.leida);
-        console.log('📋 Notificaciones cargadas:', result.data.notifications.length, 'No leídas:', unreadNotifications.length);
-        setNotifications(result.data.notifications);
+      console.log('🔄 Cargando notificaciones...');
+      // Cargar todas las notificaciones para mostrar en el dropdown
+      const allResult = await getNotifications(true); // true = mostrar todas
+      console.log('📦 Resultado de notificaciones (todas):', allResult);
+      if (allResult.success) {
+        const allNotifications = allResult.data.notifications || [];
+        // MySQL devuelve booleans como 0/1, convertir a boolean
+        const normalizedNotifications = allNotifications.map(n => ({
+          ...n,
+          leida: n.leida === 1 || n.leida === true
+        }));
+        const unreadNotifications = normalizedNotifications.filter(n => !n.leida);
+        console.log('📋 Notificaciones cargadas:', normalizedNotifications.length, 'No leídas:', unreadNotifications.length);
+        setNotifications(normalizedNotifications);
+        // Actualizar también el contador
+        setUnreadCount(unreadNotifications.length);
       }
     } catch (error) {
-      console.error('Error cargando notificaciones:', error);
+      console.error('❌ Error cargando notificaciones:', error);
+      console.error('Detalles:', error.response?.data || error.message);
     } finally {
       setLoadingNotifications(false);
     }
@@ -74,16 +95,25 @@ const MainNavbar = () => {
   // Marcar todas como leídas
   const handleMarkAllAsRead = async () => {
     try {
+      console.log('📝 Marcando todas las notificaciones como leídas');
       await markAllAsRead();
       setNotifications(prev => prev.map(notif => ({ ...notif, leida: true })));
       setUnreadCount(0);
+      // Recargar contador para asegurar sincronización
+      await loadUnreadCount();
     } catch (error) {
-      console.error('Error marcando todas las notificaciones como leídas:', error);
+      console.error('❌ Error marcando todas las notificaciones como leídas:', error);
+      console.error('Detalles:', error.response?.data || error.message);
     }
   };
 
   // Función para refrescar notificaciones (expuesta globalmente)
   const refreshNotifications = async () => {
+    if (!canReceiveNotifications()) {
+      console.log('⚠️ Usuario no puede recibir notificaciones, no se refrescarán');
+      return;
+    }
+    console.log('🔄 Refrescando notificaciones...');
     await loadUnreadCount();
     if (showNotifications) {
       await loadNotifications();
@@ -100,11 +130,19 @@ const MainNavbar = () => {
 
   // Cargar datos al montar el componente
   useEffect(() => {
-    loadUnreadCount();
-    // Cargar notificaciones cada 30 segundos
-    const interval = setInterval(loadUnreadCount, 30000);
-    return () => clearInterval(interval);
-  }, []);
+    if (canReceiveNotifications()) {
+      loadUnreadCount();
+      // Cargar notificaciones cada 10 segundos para actualización más frecuente
+      const interval = setInterval(() => {
+        loadUnreadCount();
+        // Si el dropdown está abierto, también refrescar las notificaciones
+        if (showNotifications) {
+          loadNotifications();
+        }
+      }, 10000);
+      return () => clearInterval(interval);
+    }
+  }, [showNotifications]);
 
   // Cargar notificaciones cuando se abre el dropdown
   useEffect(() => {

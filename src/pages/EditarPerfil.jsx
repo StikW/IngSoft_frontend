@@ -65,12 +65,22 @@ const EditarPerfil = () => {
       return;
     }
 
+    if (nombre.trim().length > 100) {
+      setError("El nombre no puede tener más de 100 caracteres");
+      return;
+    }
+
     if (!telefono || telefono.trim().length === 0) {
       setError("El número de teléfono es obligatorio");
       return;
     }
 
     // Validar teléfono - solo números y longitud mínima
+    if (!/^[0-9]+$/.test(telefono)) {
+      setError("El teléfono solo puede contener números");
+      return;
+    }
+
     if (telefono.length < 7) {
       setError("El número de teléfono debe tener al menos 7 dígitos");
       return;
@@ -78,8 +88,8 @@ const EditarPerfil = () => {
 
     // Validar contraseña si se proporciona
     if (nuevaContrasena || confirmarContrasena) {
-      if (nuevaContrasena.length < 4) {
-        setError("La contraseña debe tener al menos 4 caracteres");
+      if (nuevaContrasena.length < 8) {
+        setError("La contraseña debe tener al menos 8 caracteres");
         return;
       }
 
@@ -210,10 +220,10 @@ const EditarPerfil = () => {
             type="password"
             value={nuevaContrasena}
             onChange={(e) => setNuevaContrasena(e.target.value)}
-            placeholder="Mínimo 4 caracteres, sin espacios"
-            minLength={4}
+            placeholder="Mínimo 8 caracteres, sin espacios"
+            minLength={8}
           />
-          <small className="form-help">Dejar vacío si no deseas cambiar la contraseña</small>
+          <small className="form-help">Dejar vacío si no deseas cambiar la contraseña. Mínimo 8 caracteres, sin espacios.</small>
         </div>
 
         <div className="form-group">
@@ -223,7 +233,7 @@ const EditarPerfil = () => {
             value={confirmarContrasena}
             onChange={(e) => setConfirmarContrasena(e.target.value)}
             placeholder="Repite la nueva contraseña"
-            minLength={4}
+            minLength={8}
           />
         </div>
 
